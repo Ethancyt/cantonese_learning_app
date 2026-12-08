@@ -65,13 +65,16 @@ test(
       200,
     );
     const initial = await call("/api/data");
-    const lesson = initial.body.lessons.find((lesson: any) =>
-      lesson.exercises.some((exercise: any) => exercise.type === "speak"),
+    const isScoredSpeakingExercise = (exercise: {
+      type: string;
+      personalPractice?: unknown;
+    }) => exercise.type === "speak" && !exercise.personalPractice;
+    const lesson = initial.body.lessons.find((item: any) =>
+      item.exercises.some(isScoredSpeakingExercise),
     );
     assert.ok(lesson);
-    const exercise = lesson.exercises.find(
-      (exercise: any) => exercise.type === "speak",
-    );
+    const exercise = lesson.exercises.find(isScoredSpeakingExercise);
+    assert.ok(exercise);
     function recording() {
       const form = new FormData();
       form.set("lessonId", lesson.id);
