@@ -14,12 +14,15 @@ import {
   BookOpen,
 } from "lucide-react";
 import { useApp, DataBoundary } from "./app-provider";
+import { useLearnerLanguage } from "./learner-language";
+import { lessonTitle } from "@/lib/languages";
 import { JourneyArt } from "./illustrations";
 import type { Lesson } from "@/lib/schema";
 import { lessonCompleted } from "@/lib/lesson-completion";
 import { lessonActivityProgress, lessonToContinue } from "@/lib/lesson-resume";
 import { useState, useEffect, useRef } from "react";
 export function Dashboard() {
+  const { t } = useLearnerLanguage();
   const { data } = useApp();
   const [filter, setFilter] = useState("All lessons");
   if (!data)
@@ -28,6 +31,7 @@ export function Dashboard() {
         <div />
       </DataBoundary>
     );
+  const word = data.lessons[0]?.vocabulary[0];
   const done = (lesson: Lesson) => lessonCompleted(lesson, data.completions);
   const current = lessonToContinue(
     data.lessons,
@@ -45,20 +49,31 @@ export function Dashboard() {
     (section) => nextExercise && section.exerciseIds.includes(nextExercise.id),
   );
   const filtered = data.lessons.filter(
-    (l) =>
-      filter === "All lessons" ||
-      (filter === "From my workshop" && l.createdBy !== "system") ||
-      (filter === "Completed" && done(l)),
+    (l) => filter === "All lessons" || (filter === "Completed" && done(l)),
   );
   return (
     <DataBoundary>
       <div className="page-heading">
         <div>
-          <h1>My lessons</h1>
-          <p>Continue your practice or choose a lesson below.</p>
+          <h1>{t("My lessons")}</h1>
+          <p>
+            {data.role === "visitor"
+              ? t(
+                  "You’re practising as a visitor. Progress resets when you leave the site or reload.",
+                )
+              : t("Continue your practice or choose a lesson below.")}
+          </p>
         </div>
+        {data.role === "visitor" && (
+          <Link className="btn" href="/sign-up">
+            {t("Create an account")} <ArrowRight size={17} />
+          </Link>
+        )}
       </div>
-      <section className="continue-lesson panel" aria-label="Continue lesson">
+      <section
+        className="continue-lesson panel"
+        aria-label={t("Continue lesson")}
+      >
         <div className="continue-icon" aria-hidden="true">
           <BookOpen size={28} />
         </div>
@@ -66,28 +81,32 @@ export function Dashboard() {
           <div className="eyebrow">
             {current
               ? currentProgress?.explored
-                ? "CONTINUE YOUR LESSON"
-                : "YOUR NEXT LESSON"
+                ? t("CONTINUE YOUR LESSON")
+                : t("YOUR NEXT LESSON")
               : data.lessons.length
-                ? "ALL LESSONS COMPLETED"
-                : "READY TO LEARN"}
+                ? t("ALL LESSONS COMPLETED")
+                : t("READY TO LEARN")}
           </div>
           <h2>
-            {current?.title ||
+            {(current && t(lessonTitle(current))) ||
               (data.lessons.length
-                ? "Keep practising your vocabulary"
-                : "Your lessons will appear here")}
+                ? t("Keep practising your vocabulary")
+                : t("Your lessons will appear here"))}
           </h2>
           <p>
             {current
               ? nextSection
-                ? `Up next: ${nextSection.title}`
+                ? `${t("Up next")}: ${t(nextSection.title)}`
                 : nextExercise
-                  ? `Up next: ${nextExercise.instruction}`
-                  : "All activities practised. Finish the lesson to save your completion."
+                  ? `${t("Up next")}: ${t(nextExercise.instruction)}`
+                  : t(
+                      "All activities practised. Finish the lesson to save your completion.",
+                    )
               : data.lessons.length
-                ? "Review your words or revisit a completed lesson below."
-                : "A volunteer can publish learning materials for you to practise."}
+                ? t("Review your words or revisit a completed lesson below.")
+                : t(
+                    "A volunteer can publish learning materials for you to practise.",
+                  )}
           </p>
           {current && currentProgress && (
             <div className="continue-progress">
@@ -102,15 +121,15 @@ export function Dashboard() {
                 <div style={{ width: `${currentProgress.percent}%` }} />
               </div>
               <span>
-                {currentProgress.explored} of {currentProgress.total} activities
-                practised · {currentProgress.percent}%
+                {currentProgress.explored} {t("of")} {currentProgress.total}{" "}
+                {t("activities practised")} · {currentProgress.percent}%
               </span>
             </div>
           )}
           {current && (
             <div className="continue-meta">
               <Clock size={14} />
-              {current.estimated_minutes} minute lesson
+              {current.estimated_minutes} {t("minute lesson")}
             </div>
           )}
         </div>
@@ -122,10 +141,10 @@ export function Dashboard() {
             {current
               ? currentProgress?.explored
                 ? currentProgress.percent === 100
-                  ? "Finish lesson"
-                  : "Continue lesson"
-                : "Start lesson"
-              : "Review my words"}
+                  ? t("Finish lesson")
+                  : t("Continue lesson")
+                : t("Start lesson")
+              : t("Review my words")}
             <ArrowRight size={18} />
           </Link>
         )}
@@ -140,9 +159,9 @@ export function Dashboard() {
               {data.stats.streak}
               <small> day{data.stats.streak === 1 ? "" : "s"}</small>
             </strong>
-            <span>Practice streak</span>
+            <span>{t("Practice streak")}</span>
           </div>
-          <span className="stat-caption">Keep the spark going</span>
+          <span className="stat-caption">{t("Keep the spark going")}</span>
         </div>
         <div className="stat">
           <div className="stat-icon yellow">
@@ -153,7 +172,7 @@ export function Dashboard() {
               {data.stats.xp}
               <small> XP</small>
             </strong>
-            <span>Little wins, added up</span>
+            <span>{t("Little wins, added up")}</span>
           </div>
         </div>
         <div className="stat">
@@ -165,31 +184,32 @@ export function Dashboard() {
               {data.stats.completed}
               <small> lessons</small>
             </strong>
-            <span>Lessons completed</span>
+            <span>{t("Lessons completed")}</span>
           </div>
         </div>
       </section>
       <section className="journeys-section">
         <div className="section-heading">
           <div>
-            <h2>Your after-class lessons</h2>
+            <h2>{t("Your after-class lessons")}</h2>
             <p>
-              Follow Lessons 1–4 alongside your Cantonese class, then review
-              what you’ve learned.
+              {t(
+                "Practise what you learned in your workshop and review your words.",
+              )}
             </p>
           </div>
           <span className="small-label">
-            {data.lessons.length} lessons to practise
+            {data.lessons.length} {t("lessons to practise")}
           </span>
         </div>
         <div className="filter-row" role="group" aria-label="Filter journeys">
-          {["All lessons", "From my workshop", "Completed"].map((f) => (
+          {["All lessons", "Completed"].map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
               className={filter === f ? "selected" : ""}
             >
-              {f}
+              {t(f)}
               {f === "All lessons" && <span>{data.lessons.length}</span>}
             </button>
           ))}
@@ -204,34 +224,33 @@ export function Dashboard() {
                 key={l.id}
               >
                 <div className="card-art">
-                  <span className="card-unit">
-                    {l.createdBy === "system"
-                      ? `LESSON ${l.module?.unit || data.lessons.indexOf(l) + 1}`
-                      : "YOUR WORKSHOP"}
-                  </span>
                   {done(l) && (
                     <span className="done-badge">
                       <Check size={12} />
-                      Completed
+                      {t("Completed")}
                     </span>
                   )}
                   <JourneyArt kind={l.id} />
                 </div>
                 <div className="card-content">
-                  <div className="card-topic">{l.topic}</div>
+                  {l.createdBy !== "system" && (
+                    <div className="card-topic">{t(l.topic)}</div>
+                  )}
                   <h3>
-                    {l.title}
+                    {t(lessonTitle(l))}
                     <ArrowUpRight size={20} />
                   </h3>
                   <p className="card-english" lang="zh-HK">
                     {l.title_zh}
                   </p>
-                  <p className="card-description">{l.description}</p>
+                  <p className="card-description">{t(l.description)}</p>
                   <div className="card-details">
                     <Clock size={13} />
                     {l.estimated_minutes} min<span>·</span>
-                    {l.module ? `${l.module.sections.length} sections · ` : ""}
-                    {l.exercises.length} activities
+                    {l.module
+                      ? `${l.module.sections.length} ${t("sections")} · `
+                      : ""}
+                    {l.exercises.length} {t("activities")}
                   </div>
                   <div className="card-progress">
                     <div style={{ width: `${progress}%` }} />
@@ -239,13 +258,13 @@ export function Dashboard() {
                   <div className="card-bottom">
                     <span>
                       {done(l)
-                        ? "Lesson complete"
+                        ? t("Lesson complete")
                         : progress
-                          ? `${progress}% practised`
-                          : "Ready when you are"}
+                          ? `${progress}% ${t("practised")}`
+                          : t("Ready when you are")}
                     </span>
                     <span>
-                      {progress ? "Continue" : "Explore"}
+                      {progress ? t("Continue") : t("Explore")}
                       <ChevronRight size={14} />
                     </span>
                   </div>
@@ -258,36 +277,38 @@ export function Dashboard() {
           <div className="empty panel">
             <h3>
               {filter === "Completed"
-                ? "Your first little win is waiting"
-                : "A new workshop adventure is coming"}
+                ? t("Your first little win is waiting")
+                : t("A new workshop adventure is coming")}
             </h3>
             <p>
               {filter === "Completed"
-                ? "Complete a journey and it will appear here."
-                : "Publish a reviewed journey from the Volunteer Studio."}
+                ? t("Complete a journey and it will appear here.")
+                : t("Publish a reviewed journey from the Volunteer Studio.")}
             </p>
           </div>
         )}
       </section>
       <section className="bottom-grid">
-        <div className="word-card panel">
-          <div className="section-heading">
-            <h3>A word to practise</h3>
-            <span className="word-tag">MANNERS</span>
-          </div>
-          <div className="word-detail">
-            <span className="word-symbol">唔該</span>
-            <div>
-              <span className="jyutping">m4 goi1</span>
-              <p>Thank you · Please</p>
+        {word && (
+          <div className="word-card panel">
+            <div className="section-heading">
+              <h3>{t("A word to practise")}</h3>
             </div>
-            <ListenButton text="唔該" />
+            <div className="word-detail">
+              <span className="word-symbol" lang="zh-HK">
+                {word.traditional}
+              </span>
+              <div>
+                <span className="jyutping">{word.jyutping}</span>
+                <p>{t(word.english)}</p>
+              </div>
+              <ListenButton text={word.traditional} />
+            </div>
+            <Link href="/review" className="text-link">
+              {t("Open my wordbook")} <ArrowRight size={15} />
+            </Link>
           </div>
-          <p>Little words go a long way. Try it when someone helps you.</p>
-          <Link href="/review" className="text-link">
-            Open my wordbook <ArrowRight size={15} />
-          </Link>
-        </div>
+        )}
         <div className="workshop-note panel">
           <div className="note-icon">
             <Headphones size={24} />
@@ -300,9 +321,12 @@ export function Dashboard() {
               <br />
               Every journey carries a little piece of Hong Kong.
             </p>
-            <Link href="/studio" className="text-link">
-              Visit the Volunteer Studio <ArrowRight size={15} />
-            </Link>
+            {(data.mode === "demo" ||
+              ["volunteer", "admin"].includes(data.role)) && (
+              <Link href="/studio" className="text-link">
+                Visit the Volunteer Studio <ArrowRight size={15} />
+              </Link>
+            )}
           </div>
         </div>
       </section>
@@ -318,10 +342,15 @@ export function ListenButton({
   lesson?: Lesson;
 }) {
   const { data, auth } = useApp();
+  const visitor = data?.role === "visitor";
+  const phrase = text.trim();
   const source =
     lesson ||
-    data?.lessons.find((l) => l.audio?.some((c) => c.text === text.trim()));
-  const clip = source?.audio?.find((c) => c.text === text.trim());
+    data?.lessons.find((l) => l.audio?.some((c) => c.text === phrase)) ||
+    data?.lessons.find((l) =>
+      l.vocabulary.some((word) => word.traditional === phrase),
+    );
+  const clip = source?.audio?.find((c) => c.text === phrase);
   const [note, setNote] = useState(""),
     [busy, setBusy] = useState(false);
   const saved = useRef<{ audio: HTMLAudioElement; url: string } | null>(null);
@@ -336,7 +365,7 @@ export function ListenButton({
         saved.current = null;
       }
     };
-  }, [source?.id, source?.version, clip?.id, text]);
+  }, [source?.id, source?.version, clip?.id, text, visitor]);
   return (
     <div className="listen-wrap">
       <button
@@ -351,9 +380,10 @@ export function ListenButton({
             try {
               if (!saved.current) {
                 abort.current = new AbortController();
-                const session = auth
-                  ? (await auth.auth.getSession()).data.session
-                  : null;
+                const session =
+                  !visitor && auth
+                    ? (await auth.auth.getSession()).data.session
+                    : null;
                 const query = clip
                   ? new URLSearchParams({
                       lessonId: source.id,
@@ -361,30 +391,34 @@ export function ListenButton({
                       clipId: clip.id,
                     })
                   : null;
-                const response = await fetch(
-                  query ? `/api/audio?${query}` : "/api/audio",
-                  {
-                    method: clip ? "GET" : "POST",
-                    headers: session
-                      ? {
-                          Authorization: `Bearer ${session.access_token}`,
-                          ...(!clip
-                            ? { "Content-Type": "application/json" }
-                            : {}),
-                        }
-                      : !clip
-                        ? { "Content-Type": "application/json" }
-                        : {},
-                    body: clip
-                      ? undefined
-                      : JSON.stringify({
-                          lessonId: source.id,
-                          version: source.version,
-                          text,
-                        }),
-                    signal: abort.current.signal,
-                  },
-                );
+                const response = visitor
+                  ? await fetch(
+                      `/api/workshop-audio?${new URLSearchParams({ text: phrase, version: "3" })}`,
+                      {
+                        signal: abort.current.signal,
+                      },
+                    )
+                  : await fetch(query ? `/api/audio?${query}` : "/api/audio", {
+                      method: clip ? "GET" : "POST",
+                      headers: session
+                        ? {
+                            Authorization: `Bearer ${session.access_token}`,
+                            ...(!clip
+                              ? { "Content-Type": "application/json" }
+                              : {}),
+                          }
+                        : !clip
+                          ? { "Content-Type": "application/json" }
+                          : {},
+                      body: clip
+                        ? undefined
+                        : JSON.stringify({
+                            lessonId: source.id,
+                            version: source.version,
+                            text,
+                          }),
+                      signal: abort.current.signal,
+                    });
                 if (!response.ok) {
                   const error = await response.json().catch(() => ({}));
                   throw new Error(

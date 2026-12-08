@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
+import { workshopOne } from "../lib/content/workshop-one";
 import { curriculumSQL } from "../scripts/seed-supabase";
 import { seedLessons, legacySeedLessons } from "../lib/seeds";
 test("PostgreSQL migration, ownership policies, approval, immutable versions and answer integrity", async (t) => {
@@ -31,12 +32,20 @@ test("PostgreSQL migration, ownership policies, approval, immutable versions and
     "utf8",
   );
   await pg.exec(modulesSQL);
+  await pg.query(
+    "insert into lessons(id,created_by,status,version,payload) values($1,null,'published',1,$2)",
+    [workshopOne.id, JSON.stringify(workshopOne)],
+  );
+  await pg.query(
+    "insert into published_versions(lesson_id,version,payload) values($1,1,$2)",
+    [workshopOne.id, JSON.stringify(workshopOne)],
+  );
   await pg.exec(curriculumSQL());
   await pg.exec(modulesSQL);
   await pg.exec(curriculumSQL());
   assert.equal(
     (await pg.query("select * from learning_modules")).rows.length,
-    4,
+    seedLessons.length,
   );
   assert.equal(
     (await pg.query("select * from module_sections")).rows.length,
@@ -47,7 +56,25 @@ test("PostgreSQL migration, ownership policies, approval, immutable versions and
   );
   assert.equal(
     (await pg.query("select * from published_versions")).rows.length,
-    5,
+    seedLessons.length + 2,
+  );
+  assert.deepEqual(
+    (
+      await pg.query<{ payload: unknown }>(
+        "select payload from published_versions where lesson_id=$1 and version=1",
+        [workshopOne.id],
+      )
+    ).rows[0].payload,
+    workshopOne,
+  );
+  assert.equal(
+    (
+      await pg.query<{ version: number }>(
+        "select version from lessons where id=$1",
+        [workshopOne.id],
+      )
+    ).rows[0].version,
+    2,
   );
   assert.deepEqual(
     (
@@ -57,12 +84,21 @@ test("PostgreSQL migration, ownership policies, approval, immutable versions and
     ).rows[0].payload,
     legacy,
   );
+  assert.equal(
+    (
+      await pg.query<{ status: string }>(
+        "select status from lessons where id='start'",
+      )
+    ).rows[0].status,
+    "archived",
+  );
   const invalid = structuredClone(seedLessons[0]);
   invalid.module!.sections[0].exerciseIds.reverse();
   await assert.rejects(
     () =>
-      pg.query("update lessons set payload=$1 where id='start'", [
+      pg.query("update lessons set payload=$1 where id=$2", [
         JSON.stringify(invalid),
+        invalid.id,
       ]),
     /every activity in order/,
   );
@@ -78,7 +114,7 @@ test("PostgreSQL migration, ownership policies, approval, immutable versions and
   await pg.query("update profiles set role='volunteer' where id=$1", [
     volunteer,
   ]);
-  const lesson = structuredClone(seedLessons[1]);
+  const lesson = structuredClone(seedLessons[0]);
   lesson.id = "db-test";
   lesson.version = 1;
   lesson.createdBy = volunteer;
