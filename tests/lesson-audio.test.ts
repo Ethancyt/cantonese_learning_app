@@ -17,7 +17,9 @@ import {
 } from "../lib/server/settings";
 
 test("speaking reference audio uses the checked answer rather than activity instructions", () => {
-  const lesson = structuredClone(seedLessons[0]);
+  const lesson = structuredClone(
+    seedLessons.find((item) => item.id === "daily-life")!,
+  );
   const speaking = lesson.exercises.find((e) => e.type === "speak")!;
   speaking.prompt = "請講以下句子：我係學生。";
   speaking.answer = "我係學生。";
@@ -149,6 +151,22 @@ test("lesson audio escapes Azure SSML, stores reusable clips, resumes failures a
         question,
         '<phoneme alphabet="sapi" ph="aa 3">呀</phoneme>',
       ),
+    );
+  }
+  for (const [text, phonemes] of [
+    ["冬", "dung 1"],
+    ["凍", "dung 3"],
+    ["凍水", "dung 3 seoi 2"],
+    ["動", "dung 6"],
+    ["蚊", "man 1"],
+  ]) {
+    await synthesize(text, azure);
+    assert.ok(
+      calls
+        .at(-1)
+        ?.body.includes(
+          `<phoneme alphabet="sapi" ph="${phonemes}">${text}</phoneme>`,
+        ),
     );
   }
   await synthesize("名", azure);

@@ -36,16 +36,26 @@ export function Wordbook() {
       import("@/lib/content/modules"),
       import("@/lib/seeds"),
       import("@/lib/content/workshop-two"),
+      import("@/lib/content/workshop-one"),
     ])
       .then(
-        ([{ curriculumModules }, { legacySeedLessons }, { workshopTwo }]) => {
+        ([
+          { curriculumModules },
+          { legacySeedLessons },
+          { workshopTwo },
+          { workshopOne },
+        ]) => {
           if (active)
             setOlderVocabulary(
-              [...legacySeedLessons, ...curriculumModules, workshopTwo].flatMap(
-                (lesson) =>
-                  lesson.vocabulary.filter((word) =>
-                    saved.includes(word.traditional),
-                  ),
+              [
+                ...legacySeedLessons,
+                ...curriculumModules,
+                workshopTwo,
+                workshopOne,
+              ].flatMap((lesson) =>
+                lesson.vocabulary.filter((word) =>
+                  saved.includes(word.traditional),
+                ),
               ),
             );
         },

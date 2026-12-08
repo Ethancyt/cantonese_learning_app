@@ -2,7 +2,7 @@ import { chromium, expect } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { studioMaterial } from "../tests/helpers/studio-material";
-import { workshopOne } from "../lib/content/workshop-one";
+import { selfIntroduction as workshopOne } from "../lib/content/self-introduction";
 import { countingNumbers } from "../lib/content/counting-numbers";
 
 async function checkVisitor(

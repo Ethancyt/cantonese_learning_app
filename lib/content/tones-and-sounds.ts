@@ -1,4 +1,4 @@
-import { cards, quiz, speak, match, type Phrase } from "./course-types";
+import { cards, listen, quiz, speak, match, type Phrase } from "./course-types";
 import { topicModule } from "./topic-module";
 
 const contrast = (text: string, answer: string[], yale: string) => ({
@@ -38,10 +38,18 @@ export const tonesAndSounds = topicModule(
 糖 | tòhng | sugar
 湯 | tōng | soup
 冬 | dūng | winter
-蚊 | mān | mosquito
+凍 | dung | cold
+動 | duhng | move
+蚊 | mān | Hong Kong dollar (after a number)
 萬 | maahn | ten thousand
 一 | yāt | one
 日 | yaht | day
+碗 | wún | bowl
+換 | wuhn | change / swap
+紙 | jí | paper
+字 | jih | written character
+開 | hōi | open
+海 | hói | sea
 `,
   [
     {
@@ -77,22 +85,26 @@ export const tonesAndSounds = topicModule(
       chinese: "聽清分別",
       description: "Compare tone, initial sound and vowel in similar words.",
       points: [
-        "湯 (tōng) and 糖 (tòhng) differ in tone. 冬 (dūng) has a different initial and vowel.",
-        "蚊 (mān) and 萬 (maahn) differ in vowel length and tone. In prices, 蚊 (mān) also means dollars.",
+        "湯 (tōng) and 糖 (tòhng) differ in tone. Listen for the change in pitch.",
+        "冬 (dūng, tone 1) is winter. 凍 (dung, tone 3) is cold. 動 (duhng, tone 6) means move.",
+        "Say 蚊 (mān) after a number for prices, as in 十蚊 (ten Hong Kong dollars). 萬 (maahn) means ten thousand.",
         "一 (yāt) and 日 (yaht) end in the same short -t sound. Listen for high tone 1 versus low tone 6.",
       ],
-      terms: ["糖", "湯", "冬", "蚊", "萬", "一", "日"],
+      terms: ["糖", "湯", "冬", "凍", "動", "蚊", "萬", "一", "日"],
       examples: [
         sugar,
         soup,
         ["冬", "dūng", "Winter"],
-        ["蚊", "mān", "Mosquito"],
+        ["凍水", "dung séui", "Cold water"],
+        ["動一動", "duhng yāt duhng", "Move a little"],
+        ["十蚊", "sahp mān", "Ten Hong Kong dollars"],
         ["萬", "maahn", "Ten thousand"],
         ["一", "yāt", "One"],
         ["日", "yaht", "Day"],
       ],
       activities: [
         ["cards", cards()],
+        ["cold-listen", contrast("凍", ["冬", "凍", "動"], "dung")],
         ["sugar-listen", contrast("糖", ["糖", "湯", "冬"], "tòhng")],
         ["soup-listen", contrast("湯", ["湯", "冬", "糖"], "tōng")],
         ["ten-thousand-listen", contrast("萬", ["蚊", "萬"], "maahn")],
@@ -110,5 +122,40 @@ export const tonesAndSounds = topicModule(
         ["say-sugar", speak(sugar)],
       ],
     },
+    {
+      key: "everyday-pairs",
+      title: "Everyday words that sound alike",
+      chinese: "常用相似讀音",
+      description: "Hear small tone differences in words you can use at home.",
+      points: [
+        "碗 (wún) is a bowl and 換 (wuhn) means to change, as in 換衫.",
+        "紙 (jí) is paper and 字 (jih) is a written character.",
+        "開 (hōi) means open and 海 (hói) means sea.",
+      ],
+      terms: ["碗", "換", "紙", "字", "開", "海"],
+      examples: [
+        ["一隻碗", "yāt jek wún", "One bowl"],
+        ["換衫", "wuhn sāam", "Change clothes"],
+        ["紙巾", "jí gān", "Tissue"],
+        ["寫字", "sé jih", "Write characters"],
+        ["開門", "hōi mùhn", "Open the door"],
+        ["海邊", "hói bīn", "Seaside"],
+      ],
+      activities: [
+        ["cards", cards()],
+        ["bowl", contrast("碗", ["換", "碗"], "wún")],
+        ["paper", contrast("紙", ["紙", "字"], "jí")],
+        ["open", contrast("開", ["開", "海"], "hōi")],
+        [
+          "clothes",
+          listen(
+            ["換衫", "wuhn sāam", "Change clothes"],
+            ["Wash clothes", "Open the door"],
+          ),
+        ],
+        ["say-open", speak(["開門", "hōi mùhn", "Open the door"])],
+      ],
+    },
   ],
+  2,
 );

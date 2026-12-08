@@ -11,6 +11,7 @@ export function topicModule(
   description: string,
   wordRows: string,
   sections: WorkshopSection[],
+  version: number,
 ) {
   const words = vocabulary(wordRows);
   const { exercises, moduleSections } = workshopSections(id, sections);
@@ -52,7 +53,7 @@ export function topicModule(
       goal: description,
     },
     status: "published",
-    version: 1,
+    version,
     origin: "human",
     createdBy: "system",
     createdAt: "2026-12-08T00:00:00Z",

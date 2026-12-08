@@ -290,4 +290,86 @@ Please give me the red bowl. | Tolong beri saya mangkuk merah. | Pakiabot po sa 
 White plate | Piring putih | Puting plato
 I’m going to wash the dishes. | Saya mau mencuci piring. | Maghuhugas ako ng pinggan.
 Which phrase means hang clothes to dry? | Ungkapan mana yang berarti menjemur pakaian? | Aling parirala ang nangangahulugang magsampay ng damit?
+
+I come from Indonesia. | Saya berasal dari Indonesia. | Taga-Indonesia ako.
+I come from the Philippines. | Saya berasal dari Filipina. | Taga-Pilipinas ako.
+Greet someone and introduce your name, where you’re from and where you live. | Sapa seseorang dan sebutkan nama, asal, serta tempat tinggal Anda. | Bumati at sabihin ang pangalan mo, kung taga-saan ka, at kung saan ka nakatira.
+Greet someone you are meeting for the first time. | Sapa orang yang baru pertama kali Anda temui. | Bumati sa taong unang beses mong nakilala.
+Start a short introduction and say goodbye. | Mulai perkenalan singkat dan ucapkan salam perpisahan. | Magsimula ng maikling pagpapakilala at magpaalam.
+Use 你好 to say hello and 好高興識你 when meeting someone. | Gunakan 你好 untuk menyapa dan 好高興識你 saat berkenalan. | Gamitin ang 你好 para bumati at ang 好高興識你 kapag nakikipagkilala.
+Say 再見 or 拜拜 when you leave. | Ucapkan 再見 atau 拜拜 saat berpamitan. | Sabihin ang 再見 o 拜拜 kapag aalis ka na.
+Self-introduction review | Ulasan perkenalan diri | Balik-aral sa pagpapakilala
+Self-introduction study reference | Panduan perkenalan diri | Gabay sa pagpapakilala
+Put together a short Cantonese introduction. | Susun perkenalan singkat dalam bahasa Kanton. | Bumuo ng maikling pagpapakilala sa Cantonese.
+二十 (yih sahp) is 20. 廿 (yaah) is the shorter everyday form. | 二十 (yih sahp) berarti 20. 廿 (yaah) adalah bentuk singkat yang biasa dipakai. | Ang 二十 (yih sahp) ay 20. Ang 廿 (yaah) ang karaniwang pinaikling anyo.
+In this example, say 一億 followed by 一百零三萬. Keep the 零 inside 一百零三萬. | Pada contoh ini, ucapkan 一億 lalu 一百零三萬. Tetap ucapkan 零 di dalam 一百零三萬. | Sa halimbawang ito, sabihin ang 一億 tapos 一百零三萬. Bigkasin pa rin ang 零 sa loob ng 一百零三萬.
+twenty (short form) | dua puluh (bentuk singkat) | dalawampu (pinaikling anyo)
+cold | dingin | malamig
+cold water | air dingin | malamig na tubig
+move | bergerak | gumalaw
+move a little | bergerak sedikit | gumalaw nang kaunti
+Hong Kong dollar (after a number) | dolar Hong Kong (setelah angka) | dolyar ng Hong Kong (pagkatapos ng bilang)
+Ten Hong Kong dollars | sepuluh dolar Hong Kong | sampung dolyar ng Hong Kong
+Twenty Hong Kong dollars | dua puluh dolar Hong Kong | dalawampung dolyar ng Hong Kong
+Two Hong Kong dollars | dua dolar Hong Kong | dalawang dolyar ng Hong Kong
+湯 (tōng) and 糖 (tòhng) differ in tone. Listen for the change in pitch. | Nada 湯 (tōng) dan 糖 (tòhng) berbeda. Dengarkan perubahan tinggi nadanya. | Magkaiba ang tono ng 湯 (tōng) at 糖 (tòhng). Pakinggan ang pagbabago sa taas ng tono.
+冬 (dūng, tone 1) is winter. 凍 (dung, tone 3) is cold. 動 (duhng, tone 6) means move. | 冬 (dūng, nada 1) berarti musim dingin. 凍 (dung, nada 3) berarti dingin. 動 (duhng, nada 6) berarti bergerak. | Ang 冬 (dūng, tono 1) ay taglamig. Ang 凍 (dung, tono 3) ay malamig. Ang 動 (duhng, tono 6) ay gumalaw.
+Say 蚊 (mān) after a number for prices, as in 十蚊 (ten Hong Kong dollars). 萬 (maahn) means ten thousand. | Ucapkan 蚊 (mān) setelah angka untuk menyebut harga, contohnya 十蚊 (sepuluh dolar Hong Kong). 萬 (maahn) berarti sepuluh ribu. | Sabihin ang 蚊 (mān) pagkatapos ng bilang kapag nagsasabi ng presyo, gaya ng 十蚊 (sampung dolyar ng Hong Kong). Ang 萬 (maahn) ay sampung libo.
+Everyday words that sound alike | Kata sehari-hari yang bunyinya mirip | Mga pang-araw-araw na salitang magkatunog
+Hear small tone differences in words you can use at home. | Dengarkan perbedaan nada pada kata-kata yang dapat digunakan di rumah. | Pakinggan ang maliliit na pagkakaiba ng tono sa mga salitang magagamit mo sa bahay.
+碗 (wún) is a bowl and 換 (wuhn) means to change, as in 換衫. | 碗 (wún) adalah mangkuk dan 換 (wuhn) berarti mengganti, seperti pada 換衫. | Ang 碗 (wún) ay mangkok at ang 換 (wuhn) ay magpalit, gaya ng sa 換衫.
+紙 (jí) is paper and 字 (jih) is a written character. | 紙 (jí) berarti kertas dan 字 (jih) berarti aksara. | Ang 紙 (jí) ay papel at ang 字 (jih) ay nakasulat na karakter.
+開 (hōi) means open and 海 (hói) means sea. | 開 (hōi) berarti membuka dan 海 (hói) berarti laut. | Ang 開 (hōi) ay magbukas at ang 海 (hói) ay dagat.
+change / swap | ganti / tukar | magpalit
+paper | kertas | papel
+written character | aksara | nakasulat na karakter
+open | membuka | magbukas
+sea | laut | dagat
+one bowl | satu mangkuk | isang mangkok
+change clothes | ganti pakaian | magpalit ng damit
+write characters | menulis aksara | sumulat ng mga karakter
+open the door | buka pintu | buksan ang pinto
+seaside | tepi laut | tabing-dagat
+lettuce | selada | letsugas
+cabbage | kol | repolyo
+broccoli | brokoli | brokuli
+cucumber | mentimun | pipino
+onion | bawang bombai | sibuyas
+spring onion | daun bawang | dahon ng sibuyas
+corn | jagung | mais
+yardlong beans | kacang panjang | sitaw
+tofu | tahu | tokwa
+spare ribs | iga | tadyang
+fish ball | bakso ikan | fish ball
+orange (fruit) | jeruk | dalandan
+one item | satu buah | isang piraso
+one bag | satu kantong | isang supot
+one bunch | satu ikat | isang bungkos
+fresh | segar | sariwa
+cheaper | lebih murah | mas mura
+expensive | mahal | mahal
+enough | cukup | sapat na
+One bunch of spring onions, please. | Tolong satu ikat daun bawang. | Pabili po ng isang bungkos ng dahon ng sibuyas.
+a bag of oranges | sekantong jeruk | isang supot ng dalandan
+Could it be a bit cheaper? | Bisa lebih murah sedikit? | Puwede pong bawasan nang kaunti ang presyo?
+tissue | tisu | tisyu
+toilet paper | tisu toilet | tisyu sa banyo
+dishwashing liquid | sabun cuci piring | likidong sabon sa paghuhugas ng pinggan
+fork | garpu | tinidor
+knife | pisau | kutsilyo
+pink | merah muda | rosas
+purple | ungu | lila
+orange (colour) | jingga | kahel
+grey | abu-abu | kulay-abo
+brown | cokelat | kayumanggi
+dark colour | warna gelap | madilim na kulay
+light colour | warna muda | mapusyaw na kulay
+one spoon | satu sendok | isang kutsara
+Please give me a tissue. | Tolong beri saya selembar tisu. | Pahingi po ng isang tisyu.
+Put 深 (sām) or 淺 (chín) before a colour to describe its shade, as in 深藍色 and 淺綠色. | Letakkan 深 (sām) atau 淺 (chín) sebelum nama warna untuk menyatakan gelap atau muda, misalnya 深藍色 dan 淺綠色. | Ilagay ang 深 (sām) o 淺 (chín) bago ang kulay para sabihing madilim o mapusyaw, gaya ng 深藍色 at 淺綠色.
+pink towel | handuk merah muda | tuwalyang rosas
+dark blue | biru tua | madilim na asul
+light blue | biru muda | mapusyaw na asul
+light green | hijau muda | mapusyaw na berde
+Which colour is pink? | Warna mana yang merah muda? | Aling kulay ang rosas?
 `;

@@ -65,6 +65,11 @@ export const dailyLife = topicModule(
 杯 | būi | cup
 筷子 | faai jí | chopsticks
 匙羹 | chìh gāng | spoon
+紙巾 | jí gān | tissue
+廁紙 | chi jí | toilet paper
+洗潔精 | sái git jīng | dishwashing liquid
+叉 | chā | fork
+刀 | dōu | knife
 鑊 | wohk | wok
 白飯 | baahk faahn | plain rice
 炒飯 | cháau faahn | fried rice
@@ -76,6 +81,13 @@ export const dailyLife = topicModule(
 綠色 | luhk sīk | green
 白色 | baahk sīk | white
 黑色 | hāk sīk | black
+粉紅色 | fán hùhng sīk | pink
+紫色 | jí sīk | purple
+橙色 | cháang sīk | orange (colour)
+灰色 | fūi sīk | grey
+啡色 | fē sīk | brown
+深色 | sām sīk | dark colour
+淺色 | chín sīk | light colour
 `,
   [
     {
@@ -183,6 +195,11 @@ export const dailyLife = topicModule(
         "杯",
         "筷子",
         "匙羹",
+        "紙巾",
+        "廁紙",
+        "洗潔精",
+        "叉",
+        "刀",
         "鑊",
         "白飯",
         "炒飯",
@@ -192,6 +209,12 @@ export const dailyLife = topicModule(
       examples: [
         ["一碗湯", "Yāt wún tōng", "A bowl of soup"],
         ["一碟炒飯", "Yāt dihp cháau faahn", "A plate of fried rice"],
+        ["一隻匙羹", "Yāt jek chìh gāng", "One spoon"],
+        [
+          "唔該，畀我一張紙巾。",
+          "M̀h gōi, béi ngóh yāt jēung jí gān.",
+          "Please give me a tissue.",
+        ],
       ],
       activities: [
         ["cards", cards()],
@@ -208,6 +231,15 @@ export const dailyLife = topicModule(
           "listen",
           listen(["蒸魚", "jīng yú", "steamed fish"], ["fried rice", "soup"]),
         ],
+        [
+          "match-supplies",
+          match([
+            ["匙羹", "spoon"],
+            ["紙巾", "tissue"],
+            ["廁紙", "toilet paper"],
+            ["洗潔精", "dishwashing liquid"],
+          ]),
+        ],
       ],
     },
     {
@@ -215,9 +247,34 @@ export const dailyLife = topicModule(
       title: "Colours",
       chinese: "顏色",
       description: "Use colours to describe the item you need.",
-      points: ["Say the colour before the item. 紅色碗 means a red bowl."],
-      terms: ["紅色", "藍色", "黃色", "綠色", "白色", "黑色", "碗", "碟"],
-      examples: [redBowl, ["白色碟", "Baahk sīk dihp", "White plate"]],
+      points: [
+        "Say the colour before the item. 紅色碗 means a red bowl.",
+        "Put 深 (sām) or 淺 (chín) before a colour to describe its shade, as in 深藍色 and 淺綠色.",
+      ],
+      terms: [
+        "紅色",
+        "藍色",
+        "黃色",
+        "綠色",
+        "白色",
+        "黑色",
+        "粉紅色",
+        "紫色",
+        "橙色",
+        "灰色",
+        "啡色",
+        "深色",
+        "淺色",
+        "碗",
+        "碟",
+      ],
+      examples: [
+        redBowl,
+        ["白色碟", "Baahk sīk dihp", "White plate"],
+        ["粉紅色毛巾", "fán hùhng sīk mòuh gān", "Pink towel"],
+        ["深藍色", "sām làahm sīk", "Dark blue"],
+        ["淺綠色", "chín luhk sīk", "Light green"],
+      ],
       activities: [
         ["cards", cards()],
         [
@@ -234,7 +291,24 @@ export const dailyLife = topicModule(
           build(redBowl, ["唔該", "，", "畀我", "個", "紅色", "碗", "。"]),
         ],
         ["speak", speak(redBowl)],
+        [
+          "shade",
+          listen(
+            ["深藍色", "sām làahm sīk", "Dark blue"],
+            ["Light blue", "Pink"],
+          ),
+        ],
+        [
+          "pink",
+          quiz(
+            "Which colour is pink?",
+            ["粉紅色", "紫色", "橙色"],
+            "粉紅色",
+            "粉紅色 · fán hùhng sīk · pink",
+          ),
+        ],
       ],
     },
   ],
+  2,
 );

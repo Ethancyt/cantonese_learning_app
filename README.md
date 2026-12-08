@@ -143,7 +143,7 @@ The starter library now contains the Cantonese workshop held on **13 November 20
 
 ## Topic modules and learner sign-up
 
-The dashboard offers Self-introduction, Counting numbers, Tones and similar sounds, At the wet market, and Daily life and housework. Self-introduction retains the first workshop's activities and progress. Counting numbers adapts the number sections from the second workshop. The former mixed Workshop 2 is archived and its original URL redirects to Counting numbers. Historical snapshots, attempts, completions, and saved wordbook entries are retained.
+The dashboard offers Self-introduction, Counting numbers, Tones and similar sounds, At the wet market, and Daily life and housework. Self-introduction uses the greetings, name, origin and residence activities from the first workshop. Tones have their own module. The curriculum seed publishes new lesson versions and keeps earlier snapshots and learner records. Counting numbers adapts the number sections from the second workshop. The former mixed Workshop 2 is archived and its original URL redirects to Counting numbers. Historical snapshots, attempts, completions, and saved wordbook entries are retained.
 
 Visitors can select English, Bahasa Indonesia or Filipino (Tagalog) for learner guidance, meanings and activity text. The preference is kept on the device. Traditional Chinese, Yale romanisation, audio and grading stay consistent across languages. Original reference documents and staff-authored Studio content may appear in English.
 

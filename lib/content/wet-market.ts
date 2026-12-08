@@ -55,6 +55,18 @@ export const wetMarket = topicModule(
 豬肉 | jyū yuhk | pork
 牛肉 | ngàuh yuhk | beef
 雞蛋 | gāi daahn | egg
+生菜 | sāang choi | lettuce
+椰菜 | yèh choi | cabbage
+西蘭花 | sāi làahn fā | broccoli
+青瓜 | chēng gwā | cucumber
+洋蔥 | yèuhng chūng | onion
+蔥 | chūng | spring onion
+粟米 | sūk máih | corn
+豆角 | dauh gok | yardlong beans
+豆腐 | dauh fuh | tofu
+排骨 | pàaih gwāt | spare ribs
+魚蛋 | yùh dáan | fish ball
+橙 | cháang | orange (fruit)
 斤 | gān | catty
 磅 | bohng | pound
 半斤 | bun gān | half a catty
@@ -62,11 +74,18 @@ export const wetMarket = topicModule(
 一份 | yāt fahn | one portion
 多啲 | dō dī | a bit more
 少啲 | síu dī | a bit less
-蚊 | mān | dollar
+一個 | yāt go | one item
+一袋 | yāt doih | one bag
+一扎 | yāt jaat | one bunch
+蚊 | mān | Hong Kong dollar (after a number)
 幾多錢 | géi dō chín | how much money
 呢個 | nī go | this one
 嗰個 | gó go | that one
 唔該 | m̀h gōi | please / excuse me
+新鮮 | sān sīn | fresh
+平啲 | pìhng dī | cheaper
+貴 | gwai | expensive
+夠 | gau | enough
 `,
   [
     {
@@ -94,6 +113,18 @@ export const wetMarket = topicModule(
         "豬肉",
         "牛肉",
         "雞蛋",
+        "生菜",
+        "椰菜",
+        "西蘭花",
+        "青瓜",
+        "洋蔥",
+        "蔥",
+        "粟米",
+        "豆角",
+        "豆腐",
+        "排骨",
+        "魚蛋",
+        "橙",
       ],
       examples: [
         [
@@ -123,6 +154,15 @@ export const wetMarket = topicModule(
           ),
         ],
         ["listen", listen(["薑", "gēung", "ginger"], ["garlic", "carrot"])],
+        [
+          "match-produce",
+          match([
+            ["生菜", "lettuce"],
+            ["西蘭花", "broccoli"],
+            ["青瓜", "cucumber"],
+            ["洋蔥", "onion"],
+          ]),
+        ],
       ],
     },
     {
@@ -135,9 +175,26 @@ export const wetMarket = topicModule(
         "半斤 is half a catty. 一磅 is one pound. 一份 is one portion.",
         "Say 多啲 for a bit more or 少啲 for a bit less.",
       ],
-      terms: ["斤", "磅", "半斤", "一磅", "一份", "多啲", "少啲"],
+      terms: [
+        "斤",
+        "磅",
+        "半斤",
+        "一磅",
+        "一份",
+        "多啲",
+        "少啲",
+        "一個",
+        "一袋",
+        "一扎",
+      ],
       examples: [
         halfCatty,
+        [
+          "一扎蔥，唔該。",
+          "Yāt jaat chūng, m̀h gōi.",
+          "One bunch of spring onions, please.",
+        ],
+        ["一袋橙", "Yāt doih cháang", "A bag of oranges"],
         less,
         ["畀多啲，唔該。", "Béi dō dī, m̀h gōi.", "A bit more, please."],
       ],
@@ -171,8 +228,27 @@ export const wetMarket = topicModule(
       points: [
         "Use 幾多錢 to ask the price. While pointing, say 唔該，畀我呢個 to ask for this one.",
       ],
-      terms: ["蚊", "幾多錢", "呢個", "嗰個", "唔該"],
-      examples: [howMuch, thisOne],
+      terms: [
+        "蚊",
+        "幾多錢",
+        "呢個",
+        "嗰個",
+        "唔該",
+        "新鮮",
+        "平啲",
+        "貴",
+        "夠",
+      ],
+      examples: [
+        howMuch,
+        thisOne,
+        ["十蚊", "sahp mān", "Ten Hong Kong dollars"],
+        [
+          "可唔可以平啲呀？",
+          "Hó m̀h hó yíh pìhng dī a?",
+          "Could it be a bit cheaper?",
+        ],
+      ],
       dialogue: [
         ["Customer", howMuch],
         ["Seller", ["十蚊。", "Sahp mān.", "Ten dollars."]],
@@ -194,7 +270,15 @@ export const wetMarket = topicModule(
           listen(howMuch, ["How many portions?", "Could I have a bit less?"]),
         ],
         ["say", speak(thisOne)],
+        [
+          "listen-dollars",
+          listen(
+            ["十蚊", "sahp mān", "Ten Hong Kong dollars"],
+            ["Twenty Hong Kong dollars", "Two Hong Kong dollars"],
+          ),
+        ],
       ],
     },
   ],
+  2,
 );

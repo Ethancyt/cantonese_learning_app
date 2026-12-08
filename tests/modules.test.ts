@@ -17,7 +17,7 @@ import { lessonTitle, translate } from "../lib/languages";
 
 const [workshop, counting, tones, market, daily] = seedLessons;
 
-test("Workshop 1 covers the source topics with Yale readings and working learner references", async () => {
+test("Self-introduction focuses on greetings, names, origin and residence", async () => {
   assert.match(workshop.workshop, /13 November 2026/);
   const module = workshop.module!;
   assert.equal(module.romanisation, "yale");
@@ -25,13 +25,11 @@ test("Workshop 1 covers the source topics with Yale readings and working learner
     module.sections.map((s) => s.title),
     [
       "Greetings",
-      "Pronunciation and tones",
       "Names and surnames",
       "Countries and origins",
-      "Hong Kong places and MTR stations",
       "Where you live",
       "Introduce yourself",
-      "Workshop review",
+      "Self-introduction review",
     ],
   );
   assert.deepEqual(
@@ -47,19 +45,20 @@ test("Workshop 1 covers the source topics with Yale readings and working learner
   );
   assert.equal(wordByText.get("你好"), "Néih hóu");
   assert.equal(wordByText.get("你住喺邊度呀？"), "Néih jyuh hái bīn douh a?");
-  assert.deepEqual(
-    ["詩", "史", "試", "時", "市", "事"].map((word) => wordByText.get(word)),
-    ["sī", "sí", "si", "sìh", "síh", "sih"],
-  );
+  assert.ok(!wordByText.has("詩") && !wordByText.has("機場"));
   for (const section of module.sections)
     for (const line of section.dialogue)
       assert.match(line.speaker, /\(fictional\)/);
-  assert.equal(module.references!.length, 2);
+  assert.equal(module.references!.length, 1);
   for (const { url } of module.references!)
     assert.match(await readFile(`public${url}`, "utf8"), /13 November 2026/);
   const audio = lessonAudioTexts(workshop);
   assert.ok(audio.length <= 200);
-  assert.ok(audio.includes("市") && audio.includes("我住喺沙田。"));
+  assert.ok(
+    audio.includes("我住喺沙田。") &&
+      !audio.includes("聽日見") &&
+      !audio.includes("詩"),
+  );
 });
 
 test("the public curriculum has five topics and keeps counting separate from shopping and phone numbers", async () => {
@@ -75,16 +74,37 @@ test("the public curriculum has five topics and keeps counting separate from sho
     ["counting-numbers-digits", "counting-numbers-place-value"],
   );
   const numbers = lessonAudioTexts(counting);
-  assert.ok(numbers.includes("一億零一百零三萬四千五百零二"));
+  const corrected = "一億一百零三萬四千五百零二";
+  assert.ok(numbers.includes(corrected));
+  assert.ok(!numbers.includes("一億零一百零三萬四千五百零二"));
+  assert.equal(
+    counting.exercises.find((e) => e.id.endsWith("-listen-groups"))?.prompt,
+    corrected,
+  );
+  assert.match(
+    await readFile(`public${counting.module!.references![0].url}`, "utf8"),
+    new RegExp(corrected),
+  );
   assert.ok(!numbers.includes("九二八六") && !numbers.includes("三千二百蚊"));
   assert.match(
     await readFile(`public${counting.module!.references![0].url}`, "utf8"),
     /Counting numbers/,
   );
   assert.ok(
-    ["糖", "湯", "冬", "蚊", "萬", "一", "日"].every((word) =>
-      lessonAudioTexts(tones).includes(word),
-    ),
+    [
+      "糖",
+      "湯",
+      "冬",
+      "凍",
+      "動",
+      "蚊",
+      "萬",
+      "一",
+      "日",
+      "碗",
+      "換",
+      "紙巾",
+    ].every((word) => lessonAudioTexts(tones).includes(word)),
   );
   assert.ok(
     ["磅", "斤", "一份", "少啲", "多啲"].every((word) =>
@@ -92,9 +112,18 @@ test("the public curriculum has five topics and keeps counting separate from sho
     ),
   );
   assert.ok(
-    ["洗衫", "洗碗", "沖涼", "小便", "大便", "紅色"].every((word) =>
-      lessonAudioTexts(daily).includes(word),
-    ),
+    [
+      "洗衫",
+      "洗碗",
+      "沖涼",
+      "小便",
+      "大便",
+      "匙羹",
+      "紙巾",
+      "粉紅色",
+      "深藍色",
+      "淺綠色",
+    ].every((word) => lessonAudioTexts(daily).includes(word)),
   );
   for (const lesson of seedLessons) {
     assert.equal(lesson.module?.romanisation, "yale");
@@ -103,6 +132,19 @@ test("the public curriculum has five topics and keeps counting separate from sho
   assert.equal(translate("id", "wash clothes"), "mencuci pakaian");
   assert.equal(translate("fil", "How much is this?"), "Magkano po ito?");
   assert.equal(translate("fil", "糖"), "糖");
+  assert.equal(
+    tones.vocabulary.find((v) => v.traditional === "凍")?.jyutping,
+    "dung",
+  );
+  assert.equal(
+    tones.vocabulary.find((v) => v.traditional === "蚊")?.english,
+    "Hong Kong dollar (after a number)",
+  );
+  assert.equal(translate("id", "tissue"), "tisu");
+  assert.equal(translate("fil", "tissue"), "tisyu");
+  assert.equal(translate("id", "dark colour"), "warna gelap");
+  assert.equal(translate("fil", "light colour"), "mapusyaw na kulay");
+  assert.equal(translate("fil", "pink"), "rosas");
 });
 
 test("personal speaking practice accepts learner-chosen details without a fixed audio or grading target", () => {

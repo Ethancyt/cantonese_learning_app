@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
+import { workshopOne } from "../lib/content/workshop-one";
 import { curriculumSQL } from "../scripts/seed-supabase";
 import { seedLessons, legacySeedLessons } from "../lib/seeds";
 test("PostgreSQL migration, ownership policies, approval, immutable versions and answer integrity", async (t) => {
@@ -31,6 +32,14 @@ test("PostgreSQL migration, ownership policies, approval, immutable versions and
     "utf8",
   );
   await pg.exec(modulesSQL);
+  await pg.query(
+    "insert into lessons(id,created_by,status,version,payload) values($1,null,'published',1,$2)",
+    [workshopOne.id, JSON.stringify(workshopOne)],
+  );
+  await pg.query(
+    "insert into published_versions(lesson_id,version,payload) values($1,1,$2)",
+    [workshopOne.id, JSON.stringify(workshopOne)],
+  );
   await pg.exec(curriculumSQL());
   await pg.exec(modulesSQL);
   await pg.exec(curriculumSQL());
@@ -47,7 +56,25 @@ test("PostgreSQL migration, ownership policies, approval, immutable versions and
   );
   assert.equal(
     (await pg.query("select * from published_versions")).rows.length,
-    seedLessons.length + 1,
+    seedLessons.length + 2,
+  );
+  assert.deepEqual(
+    (
+      await pg.query<{ payload: unknown }>(
+        "select payload from published_versions where lesson_id=$1 and version=1",
+        [workshopOne.id],
+      )
+    ).rows[0].payload,
+    workshopOne,
+  );
+  assert.equal(
+    (
+      await pg.query<{ version: number }>(
+        "select version from lessons where id=$1",
+        [workshopOne.id],
+      )
+    ).rows[0].version,
+    2,
   );
   assert.deepEqual(
     (
