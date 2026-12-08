@@ -5,6 +5,7 @@ import "@fontsource/dm-sans/600.css";
 import "@fontsource/dm-sans/700.css";
 import "./globals.css";
 import { AppProvider } from "@/components/app-provider";
+import { LearnerLanguage } from "@/components/learner-language";
 import { Shell } from "@/components/shell";
 export const metadata: Metadata = {
   title: "Cantonese Learning",
@@ -19,9 +20,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <AppProvider>
-          <Shell>{children}</Shell>
-        </AppProvider>
+        <LearnerLanguage>
+          <AppProvider>
+            <Shell>{children}</Shell>
+          </AppProvider>
+        </LearnerLanguage>
       </body>
     </html>
   );

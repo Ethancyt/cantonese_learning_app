@@ -13,9 +13,10 @@ import {
 } from "../lib/server/workshop-audio";
 import { readSettings } from "../lib/server/settings";
 
-test("public Workshop 2 audio is scoped to its published vocabulary and version", () => {
-  const [first, second] = seedLessons;
-  const recording = "一杯凍奶茶，少甜少冰。";
+test("public wet market audio is scoped to its published vocabulary and version", () => {
+  const first = seedLessons[0];
+  const second = seedLessons.find((lesson) => lesson.id === "wet-market")!;
+  const recording = "半斤菜心，唔該。";
   assert.ok(publicWorkshopAudioTexts.has(recording));
   assert.ok(isPublicWorkshopAudio(second.id, second.version, recording));
   assert.equal(

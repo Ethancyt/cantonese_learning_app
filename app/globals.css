@@ -2926,3 +2926,33 @@ textarea {
   flex-shrink: 0;
   margin-top: 4px;
 }
+
+.learner-language {
+  max-width: 10rem;
+  padding: 6px 26px 6px 9px;
+  border: 1px solid #dfe6dc;
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+.account-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 540px) {
+  .learner-language {
+    max-width: 8rem;
+    font-size: 0.75rem;
+  }
+
+  .page-heading:has(a[href="/sign-up"]) {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}

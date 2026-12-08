@@ -141,13 +141,17 @@ The starter library now contains the Cantonese workshop held on **13 November 20
 - **Content and history.** Seeding uses the new lesson ID `workshop-2026-11-13` and can be safely repeated. It archives the former system content and publications based on the original café demo source. It retains published snapshots, source files, profiles, attempts, and completions. Existing demo files receive the same upgrade when loaded.
 - **Hosting.** Build with `npm ci` and `npm run build`. Run `npm run start:hosted` on a Node.js host with HTTPS and the existing production environment/persistent configuration. Configure the existing Azure speech providers if the deployment uses them. After seeding, sign in with a test learner and check the dashboard, both references, a listening item, completion, and Studio access with a staff account.
 
-## Workshop 2 rollout
+## Topic modules and learner sign-up
 
-The **20 November 2026** workshop covers numbers, shopping prices, phone-number practice, and ordering food. Its journey includes the study reference and practice menu. Both built-in workshops are available in visitor mode.
+The dashboard offers Self-introduction, Counting numbers, Tones and similar sounds, At the wet market, and Daily life and housework. Self-introduction retains the first workshop's activities and progress. Counting numbers adapts the number sections from the second workshop. The former mixed Workshop 2 is archived and its original URL redirects to Counting numbers. Historical snapshots, attempts, completions, and saved wordbook entries are retained.
 
-Run `npx tsx scripts/seed-supabase.ts > workshop-content.sql` and apply the generated SQL to the existing Supabase project as the database owner. The seed creates the `workshop-2026-11-20` lesson and its published version without a schema migration. Existing learner records and published lesson snapshots are retained. Deploy the Worker from the release commit to serve the new journey, reference and visitor audio.
+Visitors can select English, Bahasa Indonesia or Filipino (Tagalog) for learner guidance, meanings and activity text. The preference is kept on the device. Traditional Chinese, Yale romanisation, audio and grading stay consistent across languages. Original reference documents and staff-authored Studio content may appear in English.
 
-Future workshops can be published entirely in the Volunteer Studio with reviewed activities and their own learner-accessible reference links.
+For an existing deployment, generate the content seed with `npx tsx scripts/seed-supabase.ts > workshop-content.sql` and apply it as the Supabase database owner. The seed can be reapplied and uses the existing schema. Then deploy the Worker from the feature branch.
+
+To support **Create an account**, enable email/password sign-up in Supabase Auth and allow the deployed app's home URL in Auth URL Configuration. If email confirmation is on, configure production SMTP for learner addresses and test receipt of a confirmation link. The existing account trigger gives new accounts the student role.
+
+Future workshops can be published entirely in the Volunteer Studio with reviewed activities and learner-accessible reference links.
 
 ## Cloudflare Workers
 

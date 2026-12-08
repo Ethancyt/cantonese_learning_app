@@ -12,7 +12,10 @@ import { lessonCompleted } from "../lib/lesson-completion";
 import { progress } from "../lib/progress";
 import { demoMaterial } from "./helpers/studio-material";
 
-const [workshop, workshopTwo] = seedLessons;
+import { workshopTwo } from "../lib/content/workshop-two";
+import { lessonTitle, translate } from "../lib/languages";
+
+const [workshop, counting, tones, market, daily] = seedLessons;
 
 test("Workshop 1 covers the source topics with Yale readings and working learner references", async () => {
   assert.match(workshop.workshop, /13 November 2026/);
@@ -59,38 +62,47 @@ test("Workshop 1 covers the source topics with Yale readings and working learner
   assert.ok(audio.includes("市") && audio.includes("我住喺沙田。"));
 });
 
-test("Workshop 2 includes source examples, a study reference and all learner exercise formats", async () => {
-  assert.equal(workshopTwo.id, "workshop-2026-11-20");
-  assert.equal(workshopTwo.module?.unit, 2);
-  assert.equal(workshopTwo.module?.romanisation, "yale");
+test("the public curriculum has five topics and keeps counting separate from shopping and phone numbers", async () => {
+  assert.deepEqual(seedLessons.map(lessonTitle), [
+    "Self-introduction",
+    "Counting numbers",
+    "Tones and similar sounds",
+    "At the wet market",
+    "Daily life and housework",
+  ]);
   assert.deepEqual(
-    new Set(workshopTwo.exercises.map((exercise) => exercise.type)),
-    new Set([
-      "flashcard",
-      "match",
-      "multiple_choice",
-      "listen_choose",
-      "sentence_order",
-      "fill_blank",
-      "speak",
-      "conversation_choice",
-    ]),
+    counting.module!.sections.map((s) => s.id),
+    ["counting-numbers-digits", "counting-numbers-place-value"],
   );
-  const audio = lessonAudioTexts(workshopTwo);
-  assert.ok(audio.length <= 200);
-  for (const text of [
-    "一億零一百零三萬四千五百零二",
-    "九二八六",
-    "三千二百蚊",
-    "一杯凍奶茶，少甜少冰。",
-  ])
-    assert.ok(audio.includes(text), text);
-  const reference = await readFile(
-    `public${workshopTwo.module!.references![0].url}`,
-    "utf8",
+  const numbers = lessonAudioTexts(counting);
+  assert.ok(numbers.includes("一億零一百零三萬四千五百零二"));
+  assert.ok(!numbers.includes("九二八六") && !numbers.includes("三千二百蚊"));
+  assert.match(
+    await readFile(`public${counting.module!.references![0].url}`, "utf8"),
+    /Counting numbers/,
   );
-  assert.match(reference, /20 November 2026/);
-  assert.match(reference, /Workshop practice menu/);
+  assert.ok(
+    ["糖", "湯", "冬", "蚊", "萬", "一", "日"].every((word) =>
+      lessonAudioTexts(tones).includes(word),
+    ),
+  );
+  assert.ok(
+    ["磅", "斤", "一份", "少啲", "多啲"].every((word) =>
+      lessonAudioTexts(market).includes(word),
+    ),
+  );
+  assert.ok(
+    ["洗衫", "洗碗", "沖涼", "小便", "大便", "紅色"].every((word) =>
+      lessonAudioTexts(daily).includes(word),
+    ),
+  );
+  for (const lesson of seedLessons) {
+    assert.equal(lesson.module?.romanisation, "yale");
+    assert.ok(lessonAudioTexts(lesson).length <= 200);
+  }
+  assert.equal(translate("id", "wash clothes"), "mencuci pakaian");
+  assert.equal(translate("fil", "How much is this?"), "Magkano po ito?");
+  assert.equal(translate("fil", "糖"), "糖");
 });
 
 test("personal speaking practice accepts learner-chosen details without a fixed audio or grading target", () => {
@@ -135,12 +147,18 @@ test("curriculum retirement preserves old snapshots, attempts, XP, submissions a
   };
   const old = curriculumModules[0];
   const db: Database = {
-    lessons: structuredClone([...curriculumModules, staffLesson, cafe]),
+    lessons: structuredClone([
+      ...curriculumModules,
+      staffLesson,
+      cafe,
+      workshopTwo,
+    ]),
     versions: structuredClone([
       ...legacySeedLessons,
       ...curriculumModules,
       staffLesson,
       cafe,
+      workshopTwo,
     ]),
     sources: [
       legacySource,
@@ -180,9 +198,9 @@ test("curriculum retirement preserves old snapshots, attempts, XP, submissions a
   upgradeCurriculum(db);
   assert.deepEqual(
     db.lessons.filter((l) => l.status === "published").map((l) => l.id),
-    [staffLesson.id, workshop.id, workshopTwo.id],
+    [staffLesson.id, ...seedLessons.map((lesson) => lesson.id)],
   );
-  assert.deepEqual(db.versions, [...original.versions, workshop, workshopTwo]);
+  assert.deepEqual(db.versions, [...original.versions, ...seedLessons]);
   assert.deepEqual(db.sources, original.sources);
   assert.deepEqual(db.attempts, original.attempts);
   assert.deepEqual(db.completions, original.completions);

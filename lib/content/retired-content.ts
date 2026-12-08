@@ -5,6 +5,7 @@ export const retiredSystemLessonIds = [
   "greetings",
   "introductions",
   "manners",
+  "workshop-2026-11-20",
 ];
 
 // Identify the built-in source narrowly so similarly titled uploads are kept.

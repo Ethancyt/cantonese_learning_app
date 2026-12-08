@@ -27,6 +27,7 @@ import {
   pronunciationSchema,
   type PronunciationAssessment,
 } from "@/lib/pronunciation";
+import { useLearnerLanguage } from "./learner-language";
 import { useApp } from "./app-provider";
 export const typeLabels: Record<Exercise["type"], string> = {
   flashcard: "Meet the words",
@@ -70,6 +71,8 @@ export function ExerciseRenderer({
   disabled?: boolean;
   preview?: boolean;
 }) {
+  const { t: translate } = useLearnerLanguage();
+  const t = preview ? (text: string) => text : translate;
   const visitor = useApp().data?.role === "visitor";
   const [selected, setSelected] = useState(""),
     [tokens, setTokens] = useState<number[]>([]),
@@ -92,20 +95,22 @@ export function ExerciseRenderer({
   ].includes(e.type);
   return (
     <div className="exercise-panel panel">
-      <div className="eyebrow">{typeLabels[e.type]}</div>
-      <h2>{e.instruction}</h2>
+      <div className="eyebrow">{t(typeLabels[e.type])}</div>
+      <h2>{t(e.instruction)}</h2>
       {e.type !== "flashcard" && e.type !== "ai_roleplay" && (
         <>
           <div
             className={`exercise-prompt ${["scenario", "conversation_choice", "sentence_order", "fill_blank"].includes(e.type) ? "scenario" : ""}`}
           >
-            {e.type === "listen_choose" ? "聽一聽 · Listen closely" : e.prompt}
+            {e.type === "listen_choose"
+              ? t("聽一聽 · Listen closely")
+              : t(e.prompt)}
           </div>
           {e.type !== "listen_choose" && e.jyutping && (
             <span className="jyutping">{e.jyutping}</span>
           )}
           {e.english && e.type === "speak" && (
-            <p className="help-text">{e.english}</p>
+            <p className="help-text">{t(e.english)}</p>
           )}
         </>
       )}
@@ -114,7 +119,7 @@ export function ExerciseRenderer({
       )}
       {visitor && e.type === "listen_choose" && (
         <details className="help-text">
-          <summary>Show the written phrase</summary>
+          <summary>{t("Show the written phrase")}</summary>
           <p lang="zh-HK">{exerciseAudioText(e)}</p>
         </details>
       )}
@@ -135,7 +140,7 @@ export function ExerciseRenderer({
               onClick={() => pick(o)}
             >
               <span>{i + 1}</span>
-              {o}
+              {t(o)}
             </AudioOption>
           ))}
         </div>
@@ -146,11 +151,14 @@ export function ExerciseRenderer({
             <div className="chinese">{vocabulary[card].traditional}</div>
             <div className="jyutping">{vocabulary[card].jyutping}</div>
             <p>
-              {flipped ? vocabulary[card].english : "Tap to reveal the meaning"}
+              {flipped
+                ? t(vocabulary[card].english)
+                : t("Tap to reveal the meaning")}
             </p>
             {flipped && (
               <p>
-                {vocabulary[card].example} · {vocabulary[card].exampleEnglish}
+                {vocabulary[card].example} ·{" "}
+                {t(vocabulary[card].exampleEnglish)}
               </p>
             )}
           </button>
@@ -172,13 +180,13 @@ export function ExerciseRenderer({
                 }}
               >
                 <Bookmark size={14} />
-                {saved ? "Saved to wordbook" : "Save word"}
+                {saved ? t("Saved to wordbook") : t("Save word")}
               </button>
             )}
           </div>
           <div className="flash-nav">
             <button
-              aria-label="Previous word"
+              aria-label={t("Previous word")}
               className="icon-btn"
               disabled={card === 0}
               onClick={() => {
@@ -193,7 +201,7 @@ export function ExerciseRenderer({
               {card + 1} / {vocabulary.length}
             </span>
             <button
-              aria-label="Next word"
+              aria-label={t("Next word")}
               className="icon-btn"
               disabled={card === vocabulary.length - 1}
               onClick={() => {
@@ -214,15 +222,15 @@ export function ExerciseRenderer({
               className="btn secondary"
               onClick={() => onAnswer("reviewed", true)}
             >
-              I’ve reviewed this word
+              {t("I’ve reviewed this word")}
             </button>
           )}
           <p className="help-text">
             {visited.size === vocabulary.length
-              ? "All words explored. Ready to continue!"
-              : "Explore each word before continuing."}
+              ? t("All words explored. Ready to continue!")
+              : t("Explore each word before continuing.")}
           </p>
-          <h3>Look, listen and say</h3>
+          <h3>{t("Look, listen and say")}</h3>
           <Speaking
             key={`${e.id}:${vocabulary[card].id}`}
             lesson={lesson}
@@ -243,7 +251,7 @@ export function ExerciseRenderer({
         <>
           <div className="sentence-tray" aria-label="Your sentence">
             {!tokens.length && (
-              <span className="help-text">Tap the words below</span>
+              <span className="help-text">{t("Tap the words below")}</span>
             )}
             {tokens.map((i, n) => (
               <button
@@ -291,12 +299,12 @@ export function ExerciseRenderer({
       {e.type === "fill_blank" && (
         <>
           <label className="field">
-            Your answer
+            {t("Your answer")}
             <input
               disabled={disabled}
               value={selected}
               onChange={(ev) => pick(ev.target.value)}
-              placeholder="Type the missing word"
+              placeholder={t("Type the missing word")}
             />
           </label>
           <div className="tokens">
@@ -309,7 +317,7 @@ export function ExerciseRenderer({
                 key={o}
                 onClick={() => pick(o)}
               >
-                {o}
+                {t(o)}
               </AudioOption>
             ))}
           </div>
@@ -328,7 +336,7 @@ export function ExerciseRenderer({
                   key={p.left}
                   onClick={() => setPairLeft(p.left)}
                 >
-                  {p.left}
+                  {t(p.left)}
                 </AudioOption>
               ))}
             </div>
@@ -360,7 +368,7 @@ export function ExerciseRenderer({
                     );
                   }}
                 >
-                  {p.right}
+                  {t(p.right)}
                 </AudioOption>
               ))}
             </div>
@@ -375,7 +383,7 @@ export function ExerciseRenderer({
             }}
           >
             <RefreshCw size={13} />
-            Reset pairs
+            {t("Reset pairs")}
           </button>
         </>
       )}
@@ -417,24 +425,26 @@ function PersonalPractice({
   disabled: boolean;
   onReady: (ready: boolean) => void;
 }) {
+  const { t } = useLearnerLanguage();
   const [values, setValues] = useState(() => frames.map(() => ""));
   return (
     <div className="form-grid">
       <p className="help-text full-width">
-        Use your preferred name and any real or fictional details you choose.
-        Enter a city or area for your home. Your entries stay in this exercise.
+        {t(
+          "Use your preferred name and any real or fictional details you choose. Enter a city or area for your home. Your entries stay in this exercise.",
+        )}
       </p>
       {frames.map((frame, i) => {
         const value = values[i].trim();
         const word = vocabulary.find((word) =>
-          [word.traditional, word.english].some(
+          [word.traditional, word.english, t(word.english)].some(
             (text) => text.toLowerCase() === value.toLowerCase(),
           ),
         );
         return (
           <div className="field full-width" key={frame.label}>
             <label className="field">
-              {frame.label}
+              {t(frame.label)}
               <input
                 autoComplete="off"
                 maxLength={70}
@@ -464,9 +474,9 @@ function PersonalPractice({
                 )}
               </div>
               <p>
-                {frame.english.replace(
+                {t(frame.english).replace(
                   "＿＿",
-                  () => word?.english || value || "＿＿",
+                  () => (word ? t(word.english) : value) || "＿＿",
                 )}
               </p>
             </div>
@@ -479,7 +489,7 @@ function PersonalPractice({
         disabled={disabled || values.some((value) => !value.trim())}
         onClick={() => onReady(true)}
       >
-        I said it aloud
+        {t("I said it aloud")}
       </button>
     </div>
   );
@@ -502,6 +512,7 @@ function Speaking({
   targetText?: string;
   disabled?: boolean;
 }) {
+  const { t } = useLearnerLanguage();
   const { data, request } = useApp();
   const visitor = data?.role === "visitor";
   const [captureState, setCaptureState] = useState<
@@ -598,17 +609,17 @@ function Speaking({
         className={`record-button ${recording ? "recording" : ""}`}
         aria-label={
           recording
-            ? "Stop recording"
+            ? t("Stop recording")
             : recorded
-              ? "Record again"
-              : "Start recording"
+              ? t("Record again")
+              : t("Start recording")
         }
         title={
           recording
-            ? "Stop recording"
+            ? t("Stop recording")
             : recorded
-              ? "Record again"
-              : "Start recording"
+              ? t("Record again")
+              : t("Start recording")
         }
         disabled={
           busy || captureState === "starting" || captureState === "preparing"
@@ -632,7 +643,7 @@ function Speaking({
           aria-label="Pronunciation assessment"
           aria-live="polite"
         >
-          <h3>Your pronunciation</h3>
+          <h3>{t("Your pronunciation")}</h3>
           <dl className="pronunciation-scores">
             {(
               [
@@ -713,7 +724,7 @@ function Speaking({
               }
             }}
           >
-            Replay recording
+            {t("Replay recording")}
           </button>
         )}
         {recorded && !preview && (
@@ -722,7 +733,7 @@ function Speaking({
             className="btn secondary"
             onClick={transcribe}
           >
-            {busy ? "Checking…" : "Check pronunciation"}
+            {busy ? t("Checking…") : t("Check pronunciation")}
           </button>
         )}
         <button

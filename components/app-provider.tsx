@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { Lesson, Attempt, Completion, Source } from "@/lib/schema";
 import { mastery, progress } from "@/lib/progress";
+import { useLearnerLanguage } from "./learner-language";
 import type { VisitorPractice } from "@/lib/visitor-practice";
 type Data = {
   lessons: Lesson[];
@@ -251,16 +252,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 }
 export const useApp = () => useContext(Context);
-export function SignIn() {
+export function SignIn({ mode = "signin" }: { mode?: "signin" | "signup" }) {
+  const { t } = useLearnerLanguage();
+  const signup = mode === "signup";
   const { loading, auth, refresh } = useApp();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
+  const [sent, setSent] = useState(false);
   return (
     <div className="panel empty">
-      <h1>Sign in</h1>
-      <p>Sign in to keep your practice progress across visits.</p>
-      {auth ? (
+      <h1>{signup ? t("Create an account") : t("Sign in")}</h1>
+      <p>
+        {signup
+          ? t("Create a learner account to save your progress.")
+          : t("Sign in to keep your practice progress across visits.")}
+      </p>
+      {sent ? (
+        <p role="status">
+          {t(
+            "Check your inbox for a confirmation link, or sign in if your email is already registered.",
+          )}
+        </p>
+      ) : auth ? (
         <form
           className="auth-form"
           onSubmit={async (event) => {
@@ -269,11 +283,24 @@ export function SignIn() {
             setBusy(true);
             setNote("");
             try {
-              const { error } = await auth.auth.signInWithPassword({
-                email: String(fields.get("email")),
+              const credentials = {
+                email: String(fields.get("email")).trim(),
                 password: String(fields.get("password")),
-              });
+              };
+              const { data, error } = signup
+                ? await auth.auth.signUp({
+                    ...credentials,
+                    options: {
+                      emailRedirectTo: new URL("/", window.location.origin)
+                        .href,
+                    },
+                  })
+                : await auth.auth.signInWithPassword(credentials);
               if (error) throw error;
+              if (signup && !data.session) {
+                setSent(true);
+                return;
+              }
               await refresh();
               router.replace("/");
             } catch (error) {
@@ -284,34 +311,51 @@ export function SignIn() {
           }}
         >
           <label>
-            Email
+            {t("Email")}
             <input required type="email" name="email" autoComplete="username" />
           </label>
           <label>
-            Password
+            {t("Password")}
             <input
               required
               type="password"
               name="password"
-              autoComplete="current-password"
+              minLength={signup ? 8 : undefined}
+              autoComplete={signup ? "new-password" : "current-password"}
             />
           </label>
           <button className="btn" disabled={busy}>
-            {busy ? "Signing in…" : "Sign in"}
+            {signup
+              ? busy
+                ? t("Creating account…")
+                : t("Create account")
+              : busy
+                ? t("Signing in…")
+                : t("Sign in")}
           </button>
           {note && <p role="alert">{note}</p>}
         </form>
       ) : (
-        <p>{loading ? "Loading sign-in…" : "Sign-in is unavailable."}</p>
+        <p>
+          {loading
+            ? t("Loading account settings…")
+            : t("Account access is unavailable.")}
+        </p>
       )}
-      <Link className="btn secondary" href="/">
-        Back to lessons
-      </Link>
+      <div className="account-actions">
+        <Link className="text-link" href={signup ? "/sign-in" : "/sign-up"}>
+          {signup ? t("Sign in") : t("Create an account")}
+        </Link>
+        <Link className="btn secondary" href="/">
+          {t("Back to lessons")}
+        </Link>
+      </div>
     </div>
   );
 }
 
 export function DataBoundary({ children }: { children: ReactNode }) {
+  const { t } = useLearnerLanguage();
   const {
     data,
     error,
@@ -324,7 +368,7 @@ export function DataBoundary({ children }: { children: ReactNode }) {
     return (
       <div className="empty">
         <div className="spinner" />
-        Getting your workshop ready…
+        {t("Getting your workshop ready…")}
       </div>
     );
   if (error)

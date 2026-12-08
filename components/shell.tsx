@@ -13,8 +13,10 @@ import {
   LogOut,
 } from "lucide-react";
 import { useState } from "react";
+import { LanguageSelect, useLearnerLanguage } from "./learner-language";
 import { useApp } from "./app-provider";
 export function Shell({ children }: { children: React.ReactNode }) {
+  const { t } = useLearnerLanguage();
   const path = usePathname(),
     router = useRouter();
   const { data, switchRole, auth, developerAvailable } = useApp();
@@ -50,7 +52,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         >
           <X />
         </button>
-        <p className="nav-label">LEARNING</p>
+        <p className="nav-label">{t("LEARNING")}</p>
         <nav>
           <Link
             onClick={() => setOpen(false)}
@@ -58,7 +60,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             href="/"
           >
             <LayoutGrid size={20} />
-            My lessons
+            {t("My lessons")}
           </Link>
           <Link
             onClick={() => setOpen(false)}
@@ -66,7 +68,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             href="/review"
           >
             <BookOpen size={20} />
-            My wordbook
+            {t("My wordbook")}
           </Link>
           {(demo || staff) && (
             <Link
@@ -94,10 +96,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <div className="mode-chip">
               <span />
               {visitor
-                ? "Visitor"
+                ? t("Visitor")
                 : demo
                   ? "FYP demo space"
-                  : "Connected account"}
+                  : t("Connected account")}
             </div>
           )}
           {demo && (
@@ -109,7 +111,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {auth && data && !visitor && (
             <button className="mode-button" onClick={() => auth.auth.signOut()}>
               <LogOut size={14} />
-              Sign out
+              {t("Sign out")}
             </button>
           )}
           {error && <p role="alert">{error}</p>}
@@ -127,20 +129,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div className="breadcrumb">
             {path === "/developer"
               ? "Developer setup"
-              : path === "/sign-in"
-                ? "Account"
+              : ["/sign-in", "/sign-up"].includes(path)
+                ? t("Account")
                 : studio
                   ? "Volunteer Content Studio"
                   : path === "/review"
-                    ? "My wordbook"
+                    ? t("My wordbook")
                     : path.startsWith("/journey")
-                      ? "Lesson practice"
-                      : "My lessons"}
+                      ? t("Lesson practice")
+                      : t("My lessons")}
           </div>
           <div className="header-right">
+            <LanguageSelect />
             {visitor ? (
               <Link className="text-link" href="/sign-in">
-                Sign in
+                {t("Sign in")}
               </Link>
             ) : (
               <>
@@ -149,7 +152,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   {data?.stats.streak || 0}
                   <span>day streak</span>
                 </span>
-                <span className="avatar" aria-label="Account">
+                <span className="avatar" aria-label={t("Account")}>
                   <UserRound size={18} />
                 </span>
               </>

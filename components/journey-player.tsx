@@ -11,6 +11,8 @@ import {
   BookOpen,
   Trophy,
 } from "lucide-react";
+import { useLearnerLanguage } from "./learner-language";
+import { lessonTitle } from "@/lib/languages";
 import { useApp, DataBoundary } from "./app-provider";
 import { ExerciseRenderer, typeLabels } from "./exercise-renderer";
 import { ModuleTeaching } from "./module-section";
@@ -31,6 +33,7 @@ export function JourneyPlayer({
   id: string;
   resume?: boolean;
 }) {
+  const { t } = useLearnerLanguage();
   const { data, request, refresh } = useApp();
   const [index, setIndex] = useState<number | null>(null),
     [answer, setAnswer] = useState(""),
@@ -92,7 +95,7 @@ export function JourneyPlayer({
       <div className="empty panel">
         <h2>Journey not available</h2>
         <Link className="btn" href="/">
-          Back to my journeys
+          {t("Back to my journeys")}
         </Link>
       </div>
     );
@@ -187,14 +190,14 @@ export function JourneyPlayer({
           </div>
         </div>
         <p>
-          {lesson.title_zh} · {lesson.title}
+          {lesson.title_zh} · {t(lessonTitle(lesson))}
         </p>
         <Link className="btn" href="/">
-          More adventures
+          {t("More adventures")}
           <ArrowRight size={17} />
         </Link>
         <Link className="btn secondary" href="/review">
-          Review my words
+          {t("Review my words")}
         </Link>
       </div>
     );
@@ -209,11 +212,11 @@ export function JourneyPlayer({
           <div className="panel module-intro">
             <button className="back-link" onClick={() => setIndex(null)}>
               <ArrowLeft size={14} />
-              Back to lesson
+              {t("Back to lesson")}
             </button>
             <ModuleTeaching section={section} lesson={lesson} />
             <button className="btn" onClick={() => setShowTeaching(false)}>
-              Continue to practice <ArrowRight size={17} />
+              {t("Continue to practice")} <ArrowRight size={17} />
             </button>
           </div>
         </div>
@@ -223,7 +226,7 @@ export function JourneyPlayer({
         <div className="exercise-top">
           <button
             className="icon-btn"
-            aria-label="Back to journey map"
+            aria-label={t("Back to journey map")}
             onClick={() => setIndex(null)}
           >
             <ArrowLeft size={21} />
@@ -239,9 +242,9 @@ export function JourneyPlayer({
         </div>
         {section && (
           <div className="section-reminder">
-            <span className="eyebrow">{section.title}</span>
+            <span className="eyebrow">{t(section.title)}</span>
             <button className="text-link" onClick={() => setShowTeaching(true)}>
-              Review conversation <BookOpen size={14} />
+              {t("Review conversation")} <BookOpen size={14} />
             </button>
           </div>
         )}
@@ -262,10 +265,10 @@ export function JourneyPlayer({
           >
             <h3>
               {feedback.correct
-                ? "Nice little step! 做得好 ✨"
-                : "Almost there. Try it once more 🌱"}
+                ? t("Nice little step! 做得好 ✨")
+                : t("Almost there. Try it once more 🌱")}
             </h3>
-            <p>{feedback.explanation}</p>
+            <p>{t(feedback.explanation)}</p>
           </div>
         )}
         {error && (
@@ -290,25 +293,25 @@ export function JourneyPlayer({
                     start(index, false);
                   }}
                 >
-                  Try again
+                  {t("Try again")}
                 </button>
               )}
               <button className="btn" disabled={busy} onClick={next}>
                 {busy
-                  ? "Saving…"
+                  ? t("Saving…")
                   : index === lesson.exercises.length - 1
-                    ? "Finish journey"
-                    : "Continue"}
+                    ? t("Finish journey")
+                    : t("Continue")}
                 <ArrowRight size={17} />
               </button>
             </div>
           ) : (
             <button className="btn" onClick={check} disabled={!ready || busy}>
               {busy
-                ? "Checking…"
+                ? t("Checking…")
                 : ["flashcard", "speak", "ai_roleplay"].includes(e.type)
-                  ? "Continue"
-                  : "Check answer"}
+                  ? t("Continue")
+                  : t("Check answer")}
               <Check size={17} />
             </button>
           )}
@@ -344,36 +347,42 @@ export function JourneyPlayer({
     <>
       <Link href="/" className="back-link">
         <ArrowLeft size={14} />
-        Back to my journeys
+        {t("Back to my journeys")}
       </Link>
       <section className="journey-banner panel">
         <div className="big-icon">{lesson.icon}</div>
         <div>
-          <span className="pill">{lesson.workshop}</span>
+          {lesson.createdBy !== "system" && (
+            <span className="pill">{t(lesson.workshop)}</span>
+          )}
           <h1 style={{ marginTop: 14 }}>{lesson.title_zh}</h1>
           <p>
-            {lesson.title} · {lesson.description}
+            {t(lessonTitle(lesson))} · {t(lesson.description)}
           </p>
-          {lesson.module && (
+          {lesson.module?.situation && (
             <p className="module-situation">
-              <strong>Your situation:</strong> {lesson.module.situation}
+              <strong>{t("Your situation:")}</strong>{" "}
+              {t(lesson.module.situation)}
             </p>
           )}
           <div className="card-details" style={{ marginBottom: 18 }}>
             <Clock size={13} />
             {lesson.estimated_minutes} min<span>·</span>Version {lesson.version}
             <span>·</span>
-            {attempted.size}/{lesson.exercises.length} activities explored
+            {attempted.size}/{lesson.exercises.length}{" "}
+            {t("activities practised")}
           </div>
           <button className="btn" onClick={() => start(first < 0 ? 0 : first)}>
-            {attempted.size ? "Continue practice" : "Begin my journey"}
+            {attempted.size ? t("Continue practice") : t("Begin my journey")}
             <ArrowRight size={17} />
           </button>
         </div>
       </section>
       <div className="journey-layout">
         <section className="path-panel panel">
-          <h2 style={{ fontSize: 19, marginBottom: 16 }}>Your lesson path</h2>
+          <h2 style={{ fontSize: 19, marginBottom: 16 }}>
+            {t("Your lesson path")}
+          </h2>
           {lesson.module
             ? lesson.module.sections.map((section, n) => {
                 const count = section.exerciseIds.filter((id) =>
@@ -400,12 +409,12 @@ export function JourneyPlayer({
                       </span>
                       <div>
                         <h3>
-                          {section.title_zh} · {section.title}
+                          {section.title_zh} · {t(section.title)}
                         </h3>
-                        <p>{section.description}</p>
+                        <p>{t(section.description)}</p>
                         <span className="help-text">
-                          Learn → follow a conversation → practise · {count}/
-                          {section.exerciseIds.length} activities
+                          {count}/{section.exerciseIds.length}{" "}
+                          {t("activities practised")}
                         </span>
                       </div>
                       <ChevronRight size={16} />
@@ -429,10 +438,10 @@ export function JourneyPlayer({
                     )}
                   </span>
                   <div>
-                    <h3>{typeLabels[e.type]}</h3>
+                    <h3>{t(typeLabels[e.type])}</h3>
                     <p>
                       {n === lesson.exercises.length - 1
-                        ? "A little challenge to bring it together"
+                        ? t("A little challenge to bring it together")
                         : e.instruction}
                     </p>
                   </div>
@@ -450,28 +459,27 @@ export function JourneyPlayer({
         </section>
         <aside>
           <div className="info-panel panel">
-            <h3>What you’ll practise</h3>
+            <h3>{t("What you’ll practise")}</h3>
             <ul className="objectives">
               {lesson.learningObjectives.map((g) => (
-                <li key={g}>{g}</li>
+                <li key={g}>{t(g)}</li>
               ))}
             </ul>
             <p className="help-text">
-              After-class practice · Traditional Chinese +{" "}
+              {t("Traditional Chinese")} +{" "}
               {lesson.module?.romanisation === "yale"
-                ? "Yale romanisation"
+                ? t("Yale romanisation")
                 : "Jyutping"}{" "}
-              + English.
             </p>
           </div>
           {references.length > 0 && (
             <div className="info-panel panel module-reference">
-              <h3>Workshop materials</h3>
+              <h3>{t("Workshop materials")}</h3>
               <ul className="objectives">
                 {references.map((reference) => (
                   <li key={reference.url}>
                     <a href={reference.url} target="_blank" rel="noreferrer">
-                      {reference.title} ↗
+                      {t(reference.title)} ↗
                     </a>
                   </li>
                 ))}
@@ -483,13 +491,14 @@ export function JourneyPlayer({
           ))}
           <div className="info-panel panel" style={{ marginTop: 18 }}>
             <h3>
-              <BookOpen size={17} /> Your workshop words
+              <BookOpen size={17} />
+              {t("Your workshop words")}
             </h3>
             {lesson.vocabulary.map((v) => (
               <p className="help-text" style={{ margin: "8px 0" }} key={v.id}>
                 <strong>{v.traditional}</strong> · {v.jyutping}
                 <br />
-                {v.english}
+                {t(v.english)}
               </p>
             ))}
           </div>

@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { studioMaterial } from "../tests/helpers/studio-material";
 import { workshopOne } from "../lib/content/workshop-one";
-import { workshopTwo } from "../lib/content/workshop-two";
+import { countingNumbers } from "../lib/content/counting-numbers";
 
 async function checkVisitor(
   browser: Awaited<ReturnType<typeof chromium.launch>>,
@@ -66,18 +66,65 @@ async function checkVisitor(
     await expect(
       page.getByRole("link", { name: "Volunteer Studio" }),
     ).toHaveCount(0);
+    await page.route(
+      /^https:\/\/visitor-test\.invalid\/auth\/v1\/signup(?:\?|$)/,
+      async (route) => {
+        const body = route.request().postDataJSON();
+        expect(body.email).toBe("learner@example.test");
+        expect(body.password).toBe("test-password");
+        expect(body.data?.role).toBeUndefined();
+        await route.fulfill({
+          json: { id: "test-learner", email: body.email },
+        });
+      },
+    );
+    await page
+      .getByRole("link", { name: "Create an account", exact: true })
+      .click();
+    await page.getByLabel("Email").fill("learner@example.test");
+    await page.getByLabel("Password").fill("test-password");
+    await page
+      .getByRole("button", { name: "Create account", exact: true })
+      .click();
+    await expect(page.getByRole("status")).toContainText("Check your inbox");
+    await page.getByRole("link", { name: "Back to lessons" }).click();
+    await page
+      .getByRole("combobox", { name: "Lesson language" })
+      .selectOption("id");
+    await expect(
+      page.getByRole("heading", { name: "Di pasar tradisional" }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: "Di pasar tradisional" }),
+    ).toBeVisible();
+    await page
+      .getByRole("combobox", { name: "Bahasa pelajaran" })
+      .selectOption("fil");
+    await expect(
+      page.getByRole("heading", { name: "Pagbibilang" }),
+    ).toBeVisible();
+    await page
+      .getByRole("combobox", { name: "Wika ng aralin" })
+      .selectOption("en");
     await page.getByRole("link", { name: "Sign in", exact: true }).click();
     await expect(page.getByLabel("Email")).toBeVisible();
     await expect(page.getByLabel("Password")).toBeVisible();
     await page.getByRole("link", { name: "Back to lessons" }).click();
 
-    await page.locator(`a[href="/journey/${workshopTwo.id}"]`).first().click();
+    await page
+      .locator(`a[href="/journey/${countingNumbers.id}"]`)
+      .first()
+      .click();
     await expect(
-      page.getByRole("heading", { name: workshopTwo.title_zh, exact: true }),
+      page.getByRole("heading", {
+        name: countingNumbers.title_zh,
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(page.locator(".module-reference a")).toHaveAttribute(
       "href",
-      workshopTwo.module!.references![0].url,
+      countingNumbers.module!.references![0].url,
     );
     await page.goto(base);
 
@@ -195,9 +242,12 @@ async function main() {
   await expect(
     page.getByRole("heading", { name: /Your after-class lessons/ }),
   ).toBeVisible();
-  await expect(page.locator(".card-unit")).toHaveText([
-    "WORKSHOP 1",
-    "WORKSHOP 2",
+  await expect(page.locator(".journey-card h3")).toHaveText([
+    "Self-introduction",
+    "Counting numbers",
+    "Tones and similar sounds",
+    "At the wet market",
+    "Daily life and housework",
   ]);
   await page.screenshot({
     path: path.join(artifacts, "dashboard-desktop.png"),
@@ -214,13 +264,16 @@ async function main() {
       page.getByRole("heading", { name: lesson.title_zh, exact: true }),
     ).toBeVisible();
     const links = page.locator(".module-reference a");
-    await expect(links).toHaveCount(lesson.module.references.length);
-    for (const [index, reference] of lesson.module.references.entries()) {
+    const references = lesson.module.references ?? [];
+    await expect(links).toHaveCount(references.length);
+    for (const [index, reference] of references.entries()) {
       await expect(links.nth(index)).toHaveAttribute("href", reference.url);
       const response = await context.request.get(base + reference.url);
       expect(response.ok()).toBe(true);
       expect(await response.text()).toContain(
-        lesson.workshop.split(" · ").at(-1),
+        lesson.id === countingNumbers.id
+          ? "Counting numbers"
+          : "13 November 2026",
       );
     }
     await expect(page.locator(".module-path-section")).toHaveCount(

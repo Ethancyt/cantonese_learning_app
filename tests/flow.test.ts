@@ -41,7 +41,13 @@ test(
       initial.data.lessons
         .filter((l: any) => l.createdBy === "system")
         .map((l: any) => l.id),
-      ["workshop-2026-11-13", "workshop-2026-11-20"],
+      [
+        "workshop-2026-11-13",
+        "counting-numbers",
+        "tones-and-sounds",
+        "wet-market",
+        "daily-life",
+      ],
     );
     assert.equal(
       (await call("/api/studio", { action: "generate" })).status,

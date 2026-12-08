@@ -14,12 +14,15 @@ import {
   BookOpen,
 } from "lucide-react";
 import { useApp, DataBoundary } from "./app-provider";
+import { useLearnerLanguage } from "./learner-language";
+import { lessonTitle } from "@/lib/languages";
 import { JourneyArt } from "./illustrations";
 import type { Lesson } from "@/lib/schema";
 import { lessonCompleted } from "@/lib/lesson-completion";
 import { lessonActivityProgress, lessonToContinue } from "@/lib/lesson-resume";
 import { useState, useEffect, useRef } from "react";
 export function Dashboard() {
+  const { t } = useLearnerLanguage();
   const { data } = useApp();
   const [filter, setFilter] = useState("All lessons");
   if (!data)
@@ -52,15 +55,25 @@ export function Dashboard() {
     <DataBoundary>
       <div className="page-heading">
         <div>
-          <h1>My lessons</h1>
+          <h1>{t("My lessons")}</h1>
           <p>
             {data.role === "visitor"
-              ? "You’re practising as a visitor. Progress resets when you leave the site or reload."
-              : "Continue your practice or choose a lesson below."}
+              ? t(
+                  "You’re practising as a visitor. Progress resets when you leave the site or reload.",
+                )
+              : t("Continue your practice or choose a lesson below.")}
           </p>
         </div>
+        {data.role === "visitor" && (
+          <Link className="btn" href="/sign-up">
+            {t("Create an account")} <ArrowRight size={17} />
+          </Link>
+        )}
       </div>
-      <section className="continue-lesson panel" aria-label="Continue lesson">
+      <section
+        className="continue-lesson panel"
+        aria-label={t("Continue lesson")}
+      >
         <div className="continue-icon" aria-hidden="true">
           <BookOpen size={28} />
         </div>
@@ -68,28 +81,32 @@ export function Dashboard() {
           <div className="eyebrow">
             {current
               ? currentProgress?.explored
-                ? "CONTINUE YOUR LESSON"
-                : "YOUR NEXT LESSON"
+                ? t("CONTINUE YOUR LESSON")
+                : t("YOUR NEXT LESSON")
               : data.lessons.length
-                ? "ALL LESSONS COMPLETED"
-                : "READY TO LEARN"}
+                ? t("ALL LESSONS COMPLETED")
+                : t("READY TO LEARN")}
           </div>
           <h2>
-            {current?.title ||
+            {(current && t(lessonTitle(current))) ||
               (data.lessons.length
-                ? "Keep practising your vocabulary"
-                : "Your lessons will appear here")}
+                ? t("Keep practising your vocabulary")
+                : t("Your lessons will appear here"))}
           </h2>
           <p>
             {current
               ? nextSection
-                ? `Up next: ${nextSection.title}`
+                ? `${t("Up next")}: ${t(nextSection.title)}`
                 : nextExercise
-                  ? `Up next: ${nextExercise.instruction}`
-                  : "All activities practised. Finish the lesson to save your completion."
+                  ? `${t("Up next")}: ${t(nextExercise.instruction)}`
+                  : t(
+                      "All activities practised. Finish the lesson to save your completion.",
+                    )
               : data.lessons.length
-                ? "Review your words or revisit a completed lesson below."
-                : "A volunteer can publish learning materials for you to practise."}
+                ? t("Review your words or revisit a completed lesson below.")
+                : t(
+                    "A volunteer can publish learning materials for you to practise.",
+                  )}
           </p>
           {current && currentProgress && (
             <div className="continue-progress">
@@ -104,15 +121,15 @@ export function Dashboard() {
                 <div style={{ width: `${currentProgress.percent}%` }} />
               </div>
               <span>
-                {currentProgress.explored} of {currentProgress.total} activities
-                practised · {currentProgress.percent}%
+                {currentProgress.explored} {t("of")} {currentProgress.total}{" "}
+                {t("activities practised")} · {currentProgress.percent}%
               </span>
             </div>
           )}
           {current && (
             <div className="continue-meta">
               <Clock size={14} />
-              {current.estimated_minutes} minute lesson
+              {current.estimated_minutes} {t("minute lesson")}
             </div>
           )}
         </div>
@@ -124,10 +141,10 @@ export function Dashboard() {
             {current
               ? currentProgress?.explored
                 ? currentProgress.percent === 100
-                  ? "Finish lesson"
-                  : "Continue lesson"
-                : "Start lesson"
-              : "Review my words"}
+                  ? t("Finish lesson")
+                  : t("Continue lesson")
+                : t("Start lesson")
+              : t("Review my words")}
             <ArrowRight size={18} />
           </Link>
         )}
@@ -142,9 +159,9 @@ export function Dashboard() {
               {data.stats.streak}
               <small> day{data.stats.streak === 1 ? "" : "s"}</small>
             </strong>
-            <span>Practice streak</span>
+            <span>{t("Practice streak")}</span>
           </div>
-          <span className="stat-caption">Keep the spark going</span>
+          <span className="stat-caption">{t("Keep the spark going")}</span>
         </div>
         <div className="stat">
           <div className="stat-icon yellow">
@@ -155,7 +172,7 @@ export function Dashboard() {
               {data.stats.xp}
               <small> XP</small>
             </strong>
-            <span>Little wins, added up</span>
+            <span>{t("Little wins, added up")}</span>
           </div>
         </div>
         <div className="stat">
@@ -167,20 +184,22 @@ export function Dashboard() {
               {data.stats.completed}
               <small> lessons</small>
             </strong>
-            <span>Lessons completed</span>
+            <span>{t("Lessons completed")}</span>
           </div>
         </div>
       </section>
       <section className="journeys-section">
         <div className="section-heading">
           <div>
-            <h2>Your after-class lessons</h2>
+            <h2>{t("Your after-class lessons")}</h2>
             <p>
-              Practise what you learned in your workshop and review your words.
+              {t(
+                "Practise what you learned in your workshop and review your words.",
+              )}
             </p>
           </div>
           <span className="small-label">
-            {data.lessons.length} lessons to practise
+            {data.lessons.length} {t("lessons to practise")}
           </span>
         </div>
         <div className="filter-row" role="group" aria-label="Filter journeys">
@@ -190,7 +209,7 @@ export function Dashboard() {
               onClick={() => setFilter(f)}
               className={filter === f ? "selected" : ""}
             >
-              {f}
+              {t(f)}
               {f === "All lessons" && <span>{data.lessons.length}</span>}
             </button>
           ))}
@@ -205,34 +224,33 @@ export function Dashboard() {
                 key={l.id}
               >
                 <div className="card-art">
-                  <span className="card-unit">
-                    {l.createdBy === "system"
-                      ? `WORKSHOP ${l.module?.unit || data.lessons.indexOf(l) + 1}`
-                      : "YOUR WORKSHOP"}
-                  </span>
                   {done(l) && (
                     <span className="done-badge">
                       <Check size={12} />
-                      Completed
+                      {t("Completed")}
                     </span>
                   )}
                   <JourneyArt kind={l.id} />
                 </div>
                 <div className="card-content">
-                  <div className="card-topic">{l.topic}</div>
+                  {l.createdBy !== "system" && (
+                    <div className="card-topic">{t(l.topic)}</div>
+                  )}
                   <h3>
-                    {l.title}
+                    {t(lessonTitle(l))}
                     <ArrowUpRight size={20} />
                   </h3>
                   <p className="card-english" lang="zh-HK">
                     {l.title_zh}
                   </p>
-                  <p className="card-description">{l.description}</p>
+                  <p className="card-description">{t(l.description)}</p>
                   <div className="card-details">
                     <Clock size={13} />
                     {l.estimated_minutes} min<span>·</span>
-                    {l.module ? `${l.module.sections.length} sections · ` : ""}
-                    {l.exercises.length} activities
+                    {l.module
+                      ? `${l.module.sections.length} ${t("sections")} · `
+                      : ""}
+                    {l.exercises.length} {t("activities")}
                   </div>
                   <div className="card-progress">
                     <div style={{ width: `${progress}%` }} />
@@ -240,13 +258,13 @@ export function Dashboard() {
                   <div className="card-bottom">
                     <span>
                       {done(l)
-                        ? "Lesson complete"
+                        ? t("Lesson complete")
                         : progress
-                          ? `${progress}% practised`
-                          : "Ready when you are"}
+                          ? `${progress}% ${t("practised")}`
+                          : t("Ready when you are")}
                     </span>
                     <span>
-                      {progress ? "Continue" : "Explore"}
+                      {progress ? t("Continue") : t("Explore")}
                       <ChevronRight size={14} />
                     </span>
                   </div>
@@ -259,13 +277,13 @@ export function Dashboard() {
           <div className="empty panel">
             <h3>
               {filter === "Completed"
-                ? "Your first little win is waiting"
-                : "A new workshop adventure is coming"}
+                ? t("Your first little win is waiting")
+                : t("A new workshop adventure is coming")}
             </h3>
             <p>
               {filter === "Completed"
-                ? "Complete a journey and it will appear here."
-                : "Publish a reviewed journey from the Volunteer Studio."}
+                ? t("Complete a journey and it will appear here.")
+                : t("Publish a reviewed journey from the Volunteer Studio.")}
             </p>
           </div>
         )}
@@ -274,7 +292,7 @@ export function Dashboard() {
         {word && (
           <div className="word-card panel">
             <div className="section-heading">
-              <h3>A word to practise</h3>
+              <h3>{t("A word to practise")}</h3>
             </div>
             <div className="word-detail">
               <span className="word-symbol" lang="zh-HK">
@@ -282,12 +300,12 @@ export function Dashboard() {
               </span>
               <div>
                 <span className="jyutping">{word.jyutping}</span>
-                <p>{word.english}</p>
+                <p>{t(word.english)}</p>
               </div>
               <ListenButton text={word.traditional} />
             </div>
             <Link href="/review" className="text-link">
-              Open my wordbook <ArrowRight size={15} />
+              {t("Open my wordbook")} <ArrowRight size={15} />
             </Link>
           </div>
         )}

@@ -2,10 +2,12 @@
 import { useState, useEffect } from "react";
 import { ArrowRight, Bookmark, Check } from "lucide-react";
 import { useApp, DataBoundary } from "./app-provider";
+import { useLearnerLanguage } from "./learner-language";
 import { ListenButton } from "./dashboard";
 import { ExerciseRenderer } from "./exercise-renderer";
 import { Vocabulary, Lesson, Exercise } from "@/lib/schema";
 export function Wordbook() {
+  const { t } = useLearnerLanguage();
   const { data, request, refresh } = useApp();
   const canSave = !!data && data.role !== "visitor";
   const [filter, setFilter] = useState("All words"),
@@ -30,17 +32,24 @@ export function Wordbook() {
   useEffect(() => {
     if (filter !== "Saved" || !saved.length) return;
     let active = true;
-    Promise.all([import("@/lib/content/modules"), import("@/lib/seeds")])
-      .then(([{ curriculumModules }, { legacySeedLessons }]) => {
-        if (active)
-          setOlderVocabulary(
-            [...legacySeedLessons, ...curriculumModules].flatMap((lesson) =>
-              lesson.vocabulary.filter((word) =>
-                saved.includes(word.traditional),
+    Promise.all([
+      import("@/lib/content/modules"),
+      import("@/lib/seeds"),
+      import("@/lib/content/workshop-two"),
+    ])
+      .then(
+        ([{ curriculumModules }, { legacySeedLessons }, { workshopTwo }]) => {
+          if (active)
+            setOlderVocabulary(
+              [...legacySeedLessons, ...curriculumModules, workshopTwo].flatMap(
+                (lesson) =>
+                  lesson.vocabulary.filter((word) =>
+                    saved.includes(word.traditional),
+                  ),
               ),
-            ),
-          );
-      })
+            );
+        },
+      )
       .catch(() => {});
     return () => {
       active = false;
@@ -141,7 +150,7 @@ export function Wordbook() {
             <h3>
               {feedback.correct ? "A little win!" : "A word to revisit 🌱"}
             </h3>
-            <p>{feedback.explanation}</p>
+            <p>{t(feedback.explanation)}</p>
           </div>
         )}
         {error && <div className="error-note">{error}</div>}
@@ -180,7 +189,11 @@ export function Wordbook() {
               }
             }}
           >
-            {busy ? "Checking…" : feedback ? "Continue" : "Check answer"}
+            {busy
+              ? t("Checking…")
+              : feedback
+                ? t("Continue")
+                : t("Check answer")}
             <ArrowRight size={16} />
           </button>
         </div>
@@ -192,23 +205,24 @@ export function Wordbook() {
       <div className="page-heading">
         <div>
           <div className="eyebrow">A LITTLE PRACTICE GOES A LONG WAY</div>
-          <h1>Review today</h1>
-          <p>Your workshop words, growing with you.</p>
+          <h1>{t("Review today")}</h1>
+          <p>{t("Your workshop words, growing with you.")}</p>
         </div>
       </div>
       <div className="review-banner panel">
         <div>
           <h2>
-            {data.mastery.filter((m) => m.score < 80).length} words could use a
-            little love.
+            {data.mastery.filter((m) => m.score < 80).length}{" "}
+            {t("words to review")}
           </h2>
           <p>
-            Review focuses on mistakes, mastery, and time since your last
-            practice.
+            {t(
+              "Review focuses on mistakes, mastery, and time since your last practice.",
+            )}
           </p>
         </div>
         <button className="btn" onClick={start} disabled={!data.lessons.length}>
-          Start a 5-question review
+          {t("Start a 5-question review")}
           <ArrowRight size={17} />
         </button>
       </div>
@@ -222,7 +236,7 @@ export function Wordbook() {
             key={f}
             onClick={() => setFilter(f)}
           >
-            {f}
+            {t(f)}
           </button>
         ))}
       </div>
@@ -236,9 +250,9 @@ export function Wordbook() {
                 <ListenButton text={v.traditional} />
               </div>
               <span className="jyutping">{v.jyutping}</span>
-              <p>{v.english}</p>
+              <p>{t(v.english)}</p>
               <div className="mastery-label">
-                <span>{m ? "Word mastery" : "Not practised yet"}</span>
+                <span>{m ? t("Word mastery") : t("Not practised yet")}</span>
                 <strong>{m ? `${m.score}%` : "—"}</strong>
               </div>
               <div className="card-progress">
@@ -261,8 +275,8 @@ export function Wordbook() {
                     <Bookmark size={13} />
                   )}{" "}
                   {saved.includes(v.traditional)
-                    ? "Saved on this device"
-                    : "Save word"}
+                    ? t("Saved on this device")
+                    : t("Save word")}
                 </button>
               )}
             </div>

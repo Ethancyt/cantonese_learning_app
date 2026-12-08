@@ -19,12 +19,25 @@ const azureReadings: Record<string, string> = {
   聽日見: "ting 1 jat 6 gin 3",
   聽日: "ting 1 jat 6",
   名: "meng 2",
+  詩: "si 1",
+  史: "si 2",
+  試: "si 3",
+  時: "si 4",
+  市: "si 5",
+  事: "si 6",
+  糖: "tong 4",
+  湯: "tong 1",
+  冬: "dung 1",
+  蚊: "man 1",
+  萬: "maan 6",
+  一: "jat 1",
+  日: "jat 6",
   呀: "aa 3",
 };
 // Read the workshop questions together. Only override 名 on its own or in
 // the name question, since its reading depends on the surrounding words.
 const readingPattern =
-  /好高興識你|你叫咩名呀|你姓咩呀|你係邊度人呀|你住喺邊度呀|聽日見|聽日|^名$|呀(?=\s*(?:[？?！!。；;，,]|$))/gu;
+  /好高興識你|你叫咩名呀|你姓咩呀|你係邊度人呀|你住喺邊度呀|聽日見|聽日|^[名詩史試時市事糖湯冬蚊萬一日]$|呀(?=\s*(?:[？?！!。；;，,]|$))/gu;
 
 function azurePhoneme(phrase: string) {
   return `<phoneme alphabet="sapi" ph="${azureReadings[phrase]}">${phrase}</phoneme>`;
